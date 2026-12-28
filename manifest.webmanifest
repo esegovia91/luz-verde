@@ -1,14 +1,26 @@
 {
+  "id": "/luz-verde/",
   "name": "Luz Verde: tu guardián financiero",
   "short_name": "Luz Verde",
   "description": "Sabe cuánto puedes gastar hoy sin tocar tu ahorro.",
   "lang": "es-VE",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b6e49",
-  "theme_color": "#1a1e23",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#15191c",
+  "theme_color": "#15191c",
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "icono-192.png",
@@ -23,10 +35,57 @@
       "purpose": "any"
     },
     {
-      "src": "icono-512.png",
+      "src": "icono-mascara-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "icono-mono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Registrar gasto",
+      "short_name": "Gasto",
+      "url": "./?abrir=gasto",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Registrar ingreso",
+      "short_name": "Ingreso",
+      "url": "./?abrir=ingreso",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Estado financiero",
+      "short_name": "Estado",
+      "url": "./?ir=estado",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
     }
   ],
   "categories": [
@@ -46,7 +105,14 @@
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Tus metas de ahorro"
+      "label": "Tu estado financiero"
+    },
+    {
+      "src": "captura-ancha.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "En tableta y computadora"
     }
   ]
 }

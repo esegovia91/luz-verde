@@ -1,3 +1,5 @@
+![Luz Verde: el semáforo de tu quincena](portada.png)
+
 # Luz Verde
 
 Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.
@@ -6,18 +8,34 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 
 ## Qué hace
 
-- Semáforo quincenal con tu tope de gasto libre y tope diario, en $ BCV y en Bs.
+- Semáforo quincenal con tu tope de gasto libre, tu tope de hoy y los días que quedan, en $ BCV y en Bs.
+- Ritmo de la quincena: cuánto llevas contra cuánto deberías llevar, día a día.
 - Ingresos y gastos a tasa BCV, con historial por mes.
 - Freno de Cashea: cuota máxima segura y simulador antes de comprar.
-- Compra de divisas a tu tasa real y metas de ahorro con fecha estimada.
-- Tasas BCV y de mercado al día, y avisos de cobros, cuotas, cambios de la tasa y consejos.
+- Compra de divisas a tu tasa real y metas de ahorro, con lo que falta y la fecha estimada.
+- Estado financiero: cuentas, bienes, deudas y préstamos, con tu patrimonio neto mes a mes.
+- Reporte del mes en PDF y movimientos para Excel, creados en el teléfono.
+- Tasas BCV y de mercado al día, y avisos de cobros, cuotas, deudas, cambios de la tasa y consejos.
 - Bloqueo con contraseña y con el rostro o la huella del teléfono.
 - Respaldo en JSON y resumen para compartir.
 
+## Pantallas
+
+| Guardián | Estado financiero |
+| --- | --- |
+| ![Semáforo de la quincena en el teléfono](captura-1.png) | ![Estado financiero en el teléfono](captura-2.png) |
+
+![Luz Verde en computadora](captura-ancha.png)
+
+Los datos de las imágenes son de ejemplo.
+
 ## Instalar
+
+Es una aplicación web progresiva (PWA): funciona en teléfono, tableta y computadora.
 
 - **iPhone:** ábrela en Safari, toca Compartir y luego «Agregar a inicio».
 - **Android:** ábrela en Chrome, toca el menú y luego «Instalar app».
+- **Computadora:** en Chrome o Edge, toca el ícono de instalar junto a la dirección. En Safari para Mac, menú Archivo y «Agregar al Dock».
 
 Después de abrirla una vez, funciona sin internet.
 
@@ -27,10 +45,14 @@ No hay cuentas. Los datos de cada persona, incluidos nombre, teléfono, correo y
 
 Si alguien activa los avisos con la app cerrada, un servidor guarda la dirección de avisos de su teléfono, qué días avisarle y si quiere los cambios de la tasa. No recibe el nombre, los montos ni el motivo de cada aviso, y lo borra al desactivarlos o tras 75 días sin abrir la app.
 
-Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con la contraseña (PBKDF2) y, si se activa, con la biometría del teléfono (WebAuthn). La app nunca recibe el rostro ni la huella. Los respaldos JSON no van cifrados.
+Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con la contraseña (PBKDF2) y, si se activa, con la biometría del teléfono (WebAuthn). La app nunca recibe el rostro ni la huella. Los respaldos JSON, el PDF y la hoja para Excel no van cifrados.
 
 ## Avisos
 
 Llegan aunque la app esté cerrada: cerca de las 8:00 a. m., y los cambios de la tasa también cerca de las 7:30 p. m. (hora de Venezuela). En iPhone hace falta iOS 16.4 o posterior y tener la app en la pantalla de inicio.
+
+## Licencias de terceros
+
+Incluye React (MIT), íconos de Lucide (ISC) y la letra [Barlow](https://github.com/jpt/barlow), de The Barlow Project Authors, con licencia [SIL Open Font License 1.1](letra-LICENCIA.txt).
 
 Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea, del BCV y de DolarApi.

@@ -1,51 +1,27 @@
-/* Luz Verde sin internet: guarda la app y sus librerías en el teléfono.
-   Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro y de cuotas. */
-const CACHE = 'luz-verde-9e79bedf', DATOS = 'luzverde-datos';
-const C = 'https://cdnjs.cloudflare.com/ajax/libs/', J = 'https://cdn.jsdelivr.net/npm/';
-const PROPIOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
-const LIBS = [
-  [C + 'react/18.3.1/umd/react.production.min.js', 'cors'],
-  [C + 'react-dom/18.3.1/umd/react-dom.production.min.js', 'cors'],
-  [J + 'htm@3.1.1/dist/htm.umd.js', 'cors'],
-  [J + 'lucide@0.468.0/dist/umd/lucide.min.js', 'cors'],
-  ['https://cdn.tailwindcss.com/3.4.17', 'no-cors'],
-];
-const sirve = r => r && (r.ok || r.type === 'opaque');
+/* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
+   Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas y de pagos. */
+const VERSION = '6007c467', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-500.woff2?4c4090', 'letra-600.woff2?67cd43', 'letra-700.woff2?f64f4c'];
+const url = p => new URL(p, self.registration.scope).href;
 
+/* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  const c = await caches.open(CACHE);
-  await c.addAll(PROPIOS);
-  await Promise.all(LIBS.map(async ([url, mode]) => { try { const r = await fetch(url, { mode }); if (sirve(r)) await c.put(url, r); } catch (x) { /* se guardará al usarla */ } }));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-yffkRKF/Dgkd8QFvZPDXSZ9ldseSx/L3olzCL3oXQRR88v7OZotyqYI97+CXlp7X' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('luz-verde-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
+  for (const v of await self.clients.matchAll({ type: 'window' })) v.postMessage({ version: VERSION });
 })()));
 
+/* Primero lo guardado: abre igual con buena señal, mala o ninguna. El navegador busca versiones nuevas por su cuenta en cada visita. */
 self.addEventListener('fetch', e => {
-  const q = e.request, u = new URL(q.url);
-  if (q.method !== 'GET') return;
-  if (q.mode === 'navigate') {
-    /* Primero la red, para recibir mejoras; si tarda o no hay, la copia guardada. */
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE);
-      const red = fetch(q).then(r => { if (r.ok) c.put('./', r.clone()); return r; });
-      const espera = new Promise(ok => setTimeout(ok, 4000));
-      try { const r = await Promise.race([red, espera]); if (r && r.ok) return r; } catch (x) { /* sin conexión */ }
-      red.catch(() => {});
-      return (await c.match('./')) || red;
-    })());
-    return;
-  }
-  const lib = LIBS.some(l => l[0] === q.url), propio = u.origin === location.origin && PROPIOS.some(p => u.pathname.endsWith('/' + p));
-  if (!lib && !propio) return;
-  e.respondWith((async () => {
-    const c = await caches.open(CACHE), g = await c.match(q.url);
-    if (g) return g;
-    const r = await fetch(q); if (sirve(r)) c.put(q.url, r.clone()); return r;
-  })());
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin) return;
+  const pagina = q.mode === 'navigate' && (u.pathname === new URL(self.registration.scope).pathname || u.href.split('?')[0] === url('index.html'));
+  if (!pagina && !PROPIOS.some(p => url(p) === q.url)) return;
+  e.respondWith((async () => (await (await caches.open(CACHE)).match(pagina ? url('./') : q.url)) || fetch(q))());
 });
 
 /* ---------- avisos con la app cerrada: los despierta el servidor de avisos o, sin él, la revisión diaria de Android ---------- */
@@ -87,7 +63,7 @@ const Avisos = (() => {
     ['Efectivo a la vista', 'Si gastas divisas en efectivo, anótalas también: es la plata que más fácil se pierde de vista.'],
   ];
 
-  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cuotas:[{nombre,fecha}],
+  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cuotas:[{nombre,fecha}], pagos:[{tipo,fecha}],
          tasa:{antes,ahora,vale}|null, nombre, nacimiento } */
   const generar = d => {
     const a = [], p = d.prefs || {}, pon = (clave, tipo, titulo, texto) => a.push({ clave, tipo, titulo, texto, fecha: d.hoy });
@@ -102,6 +78,12 @@ const Avisos = (() => {
         const t = dias(d.hoy, f), que = lista(n);
         if (t === 0 || t === 1) pon(`cuota:${f}:antes`, 'cuota', t ? 'Mañana vence una cuota' : 'Hoy vence una cuota', `Cashea: ${que}.`);
         else if (t < 0 && t >= -3) pon(`cuota:${f}:paso`, 'cuota', 'Cuota sin marcar como pagada', `Cashea: ${que}, venció el ${corta(f)}.`);
+      }
+      /* Deudas y préstamos con fecha límite: el aviso no dice con quién, porque puede verse con el teléfono bloqueado. */
+      for (const debo of [true, false]) for (const f of [...new Set((d.pagos || []).filter(x => (x.tipo === 'debo') === debo).map(x => x.fecha))].sort()) {
+        const t = dias(d.hoy, f), k = debo ? 'pago' : 'mepagan';
+        if (t === 0 || t === 1) pon(`${k}:${f}:antes`, 'deuda', debo ? (t ? 'Mañana vence un pago' : 'Hoy vence un pago') : (t ? 'Mañana te deben pagar' : 'Hoy te deben pagar'), debo ? 'Es de tus deudas. Ábreme para ver cuál y cuánto te falta.' : 'Es de lo que te deben. Ábreme para ver quién y cuánto falta.');
+        else if (t < 0 && t >= -3) pon(`${k}:${f}:paso`, 'deuda', debo ? 'Un pago sin marcar' : '¿Ya te pagaron?', `La fecha era el ${corta(f)}. Si ya está, anótalo en Estado.`);
       }
     }
     const t = d.tasa;
@@ -121,7 +103,7 @@ const Avisos = (() => {
   /* Qué días habrá algo que avisar: '0100…' desde hoy. Es lo único que recibe el servidor; los motivos se quedan aquí. */
   const calendario = (d, n = 62) => {
     const v = new Set(d.vistos), de = num(d.hoy); let s = '';
-    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
+    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, pagos: d.pagos, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
     return s;
   };
 
@@ -145,13 +127,13 @@ const Avisos = (() => {
 
 const AGENDA = new URL('agenda.json', self.registration.scope).href;
 const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const mostrar = a => self.registration.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es', silent: new Date().getHours() < 7 || new Date().getHours() > 20 });
+const mostrar = a => self.registration.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', badge: 'icono-insignia.png', lang: 'es', silent: new Date().getHours() < 7 || new Date().getHours() > 20 });
 /* m: mensaje del servidor, si lo hay; trae la tasa ya consultada. Devuelve cuántos avisos mostró. */
 const revisar = async m => {
   const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return 0;
   const d = await g.json(), hoy = hoyLocal(), t = m || d.auto === false ? null : await Avisos.consultar();
   const tasa = m ? m.tasa : t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
-  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
+  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, pagos: d.pagos, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
   for (const a of nuevos) await mostrar(a);
   if (tasa) d.tasa = { bcv: tasa.ahora, fecha: hoy };
   d.enviados = [...nuevos.map(a => a.clave), ...d.enviados].slice(0, 80);
