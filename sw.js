@@ -1,6 +1,6 @@
 /* Luz Verde sin internet: guarda la app y sus librerías en el teléfono.
-   Los datos de cada persona no pasan por aquí: viven en localStorage. */
-const CACHE = 'luz-verde-1';
+   Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro y de cuotas. */
+const CACHE = 'luz-verde-4b34480a', DATOS = 'luzverde-datos';
 const C = 'https://cdnjs.cloudflare.com/ajax/libs/', J = 'https://cdn.jsdelivr.net/npm/';
 const PROPIOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 const LIBS = [
@@ -46,4 +46,110 @@ self.addEventListener('fetch', e => {
     if (g) return g;
     const r = await fetch(q); if (sirve(r)) c.put(q.url, r.clone()); return r;
   })());
+});
+
+/* ---------- avisos con la app cerrada (Android con la app instalada; iPhone no lo permite) ---------- */
+/* ============================================================
+   AVISOS: qué notificar y cuándo. Funciones puras, sin interfaz.
+   El mismo código corre en la página y en el service worker (sw.js).
+   Nunca incluye montos personales: puede verse en la pantalla bloqueada.
+   ============================================================ */
+const Avisos = (() => {
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const num = f => { const [y, m, d] = f.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const dias = (a, b) => num(b) - num(a);
+  const corta = f => `${+f.slice(8)} ${MES[+f.slice(5, 7) - 1]}`;
+  const bs = n => { const [e, d] = n.toFixed(2).split('.'); return 'Bs. ' + e.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + d; };
+  const lista = l => { const u = [...new Set(l)]; return u.length > 1 ? u.slice(0, -1).join(', ') + ' y ' + u[u.length - 1] : u[0] || ''; };
+  const porFecha = l => Object.entries((l || []).reduce((o, x) => { (o[x.fecha] = o[x.fecha] || []).push(x.nombre); return o; }, {})).sort((a, b) => a[0].localeCompare(b[0]));
+
+  const CADA = 3;                                   // un consejo cada tres días
+  const CONSEJOS = [
+    ['Págate primero', 'Aparta tu ahorro el mismo día que cobras, antes del primer gasto. Lo que sobra al final casi nunca sobra.'],
+    ['Anota al pagar', 'Registrar un gasto toma cinco segundos en la caja. En la noche ya no te acuerdas de la mitad.'],
+    ['Compara en dólares BCV', 'Un precio en bolívares engaña cuando la tasa se mueve. Divídelo entre la tasa BCV y compara eso.'],
+    ['Una lista antes del mercado', 'Entra con la lista hecha y un tope escrito. Lo que no está en la lista espera a la próxima quincena.'],
+    ['La regla de las 24 horas', 'Si no lo tenías previsto, déjalo para mañana. Si mañana todavía lo quieres y cabe en tu tope, cómpralo.'],
+    ['Cuotas con cabeza', 'Una cuota pequeña también ocupa tu próxima quincena. Prueba la compra en el simulador antes de aceptarla.'],
+    ['Tu fondo de emergencia', 'Empieza con una meta corta: dos semanas de gastos. Después la subes a un mes.'],
+    ['Suscripciones olvidadas', 'Revisa qué pagas cada mes por costumbre. Cancelar una sola puede pagar tu Internet.'],
+    ['Tope diario, no quincenal', 'Mirar cuánto puedes gastar hoy ayuda más que mirar el total. Está en tu pantalla principal.'],
+    ['Lo que no gastaste hoy', 'Cada día por debajo del tope sube el tope de los días siguientes. Aprovéchalo para el fin de semana.'],
+    ['Comida hecha en casa', 'Cocinar doble y guardar una porción te ahorra el almuerzo de mañana.'],
+    ['Junta tus vueltas', 'Hacer las diligencias en un solo viaje rinde más el tanque de gasolina.'],
+    ['Ponle nombre a tu meta', 'Se ahorra mejor para algo concreto con fecha que para «lo que salga».'],
+    ['Cobro extra', 'Si te llega dinero que no esperabas, manda la mitad a tu meta antes de decidir qué hacer con el resto.'],
+    ['Guarda un respaldo', 'Tus datos viven solo en este teléfono. Descarga un respaldo en Ajustes cada par de semanas.'],
+    ['Revisa los eventuales', 'Si cada quincena aparece un imprevisto, ya no es imprevisto: dale su propia categoría.'],
+    ['Precio por kilo', 'El empaque más grande no siempre sale más barato. Compara el precio por kilo o por litro.'],
+    ['Cierra la quincena', 'El último día, mira en qué se fue más. Ajusta una sola categoría para la próxima.'],
+    ['Una cuota menos', 'Cuando termines de pagar una compra en cuotas, sigue apartando ese monto, ahora para tu meta.'],
+    ['Efectivo a la vista', 'Si gastas divisas en efectivo, anótalas también: es la plata que más fácil se pierde de vista.'],
+  ];
+
+  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cuotas:[{nombre,fecha}],
+         tasa:{antes,ahora,vale}|null, nombre, nacimiento } */
+  const generar = d => {
+    const a = [], p = d.prefs || {}, pon = (clave, tipo, titulo, texto) => a.push({ clave, tipo, titulo, texto, fecha: d.hoy });
+    if (p.cobro !== false) {
+      for (const [f, n] of porFecha(d.cobros)) {
+        const t = dias(d.hoy, f), que = lista(n);
+        if (t === 0) pon(`cobro:${f}:hoy`, 'cobro', 'Hoy te toca cobrar', `${que}. Cuando te llegue, regístralo y aparta tu ahorro.`);
+        else if (t === 1 || t === 2) pon(`cobro:${f}:antes`, 'cobro', t === 1 ? 'Mañana te toca cobrar' : 'Estás a punto de cobrar', `${que}${t === 2 ? ', en 2 días' : ''}. Decide desde ya cuánto va a tu ahorro.`);
+        else if (t < 0 && t >= -3) pon(`cobro:${f}:paso`, 'cobro', '¿Ya cobraste?', `${que}, del ${corta(f)}, sigue sin registrar.`);
+      }
+      for (const [f, n] of porFecha(d.cuotas)) {
+        const t = dias(d.hoy, f), que = lista(n);
+        if (t === 0 || t === 1) pon(`cuota:${f}:antes`, 'cuota', t ? 'Mañana vence una cuota' : 'Hoy vence una cuota', `Cashea: ${que}.`);
+        else if (t < 0 && t >= -3) pon(`cuota:${f}:paso`, 'cuota', 'Cuota sin marcar como pagada', `Cashea: ${que}, venció el ${corta(f)}.`);
+      }
+    }
+    const t = d.tasa;
+    if (p.tasa !== false && t && t.antes > 0 && t.ahora > 0 && Math.abs(t.ahora - t.antes) >= 0.005) {
+      const sube = t.ahora > t.antes, v = Math.abs(t.ahora / t.antes - 1) * 100, luego = t.vale > d.hoy;
+      pon(`tasa:${t.vale}`, 'tasa', luego ? `La tasa BCV ${sube ? 'sube' : 'baja'} el ${corta(t.vale)}` : `La tasa BCV ${sube ? 'subió' : 'bajó'}`,
+        `De ${bs(t.antes)} a ${bs(t.ahora)} (${sube ? '+' : '−'}${v.toFixed(2).replace('.', ',')} %). $10 ${luego ? 'serán' : 'ahora son'} ${bs(t.ahora * 10)}.`);
+    }
+    if (d.nacimiento && d.nacimiento.slice(5) === d.hoy.slice(5)) pon(`cumple:${d.hoy.slice(0, 4)}`, 'cumple', `¡Feliz cumpleaños${d.nombre ? ', ' + d.nombre : ''}!`, 'Que este año te rinda más, y que tus metas lleguen antes de lo previsto.');
+    if (p.consejo !== false) {
+      const k = Math.floor(num(d.hoy) / CADA), c = CONSEJOS[k % CONSEJOS.length];
+      pon(`consejo:${k}`, 'consejo', c[0], c[1]);
+    }
+    return a;
+  };
+
+  /* Tasas públicas de DolarApi: la consulta no lleva ningún dato de la persona. */
+  const URL_TASAS = 'https://ve.dolarapi.com/v1/dolares';
+  const leerTasas = j => {
+    const de = k => (Array.isArray(j) ? j : []).find(x => x && x.fuente === k) || {}, o = de('oficial'), q = de('paralelo'), n = v => (Number.isFinite(+v) && +v > 0 ? Math.round(+v * 100) / 100 : 0);
+    const vale = /^\d{4}-\d{2}-\d{2}/.test(o.fechaActualizacion || '') ? o.fechaActualizacion.slice(0, 10) : '';
+    return n(o.promedio) && vale ? { bcv: n(o.promedio), compra: n(q.promedio), vale } : null;
+  };
+  const consultar = async (ms = 8000) => {
+    const c = new AbortController(), r = setTimeout(() => c.abort(), ms);
+    try { const x = await fetch(URL_TASAS, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); return x.ok ? leerTasas(await x.json()) : null; }
+    catch (e) { return null; } finally { clearTimeout(r); }
+  };
+  /* Un salto enorme de un día a otro suele ser un error de la fuente. */
+  const creible = (antes, ahora, diasPasados) => !(antes > 0) || diasPasados > 30 || (ahora / antes > 0.7 && ahora / antes < 1.5);
+
+  return { generar, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
+})();
+
+const AGENDA = new URL('agenda.json', self.registration.scope).href;
+const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const revisar = async () => {
+  const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return;
+  const d = await g.json(), hoy = hoyLocal(), hora = new Date().getHours(), t = d.auto === false ? null : await Avisos.consultar();
+  const tasa = t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
+  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
+  for (const a of nuevos) await self.registration.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es', silent: hora < 7 || hora > 20 });
+  if (tasa) d.tasa = { bcv: tasa.ahora, fecha: hoy };
+  d.enviados = [...nuevos.map(a => a.clave), ...d.enviados].slice(0, 80);
+  await c.put(AGENDA, new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
+};
+self.addEventListener('periodicsync', e => { if (e.tag === 'luzverde-diario') e.waitUntil(revisar()); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => { for (const v of await self.clients.matchAll({ type: 'window' })) if (v.url.startsWith(self.registration.scope)) return v.focus(); return self.clients.openWindow('./'); })());
 });

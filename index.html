@@ -26,17 +26,25 @@
    El index.html funciona igual sin esos archivos. */
 if (window.isSecureContext && /^http/.test(location.protocol) && window.self === window.top) {
   document.getElementById('icono-ios').href = 'icono-180.png';
+  /* La página solo puede conectarse a su propia web y a la fuente de las tasas: tus datos no tienen a dónde salir. */
+  const csp = document.createElement('meta'); csp.httpEquiv = 'Content-Security-Policy';
+  csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://ve.dolarapi.com; object-src 'none'; base-uri 'none'; form-action 'none'";
+  document.head.append(csp);
   const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.append(m);
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+/* Android y Chrome ofrecen instalar la app: se guarda esa oferta para el botón «Instalar». */
+window.ofertaInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.ofertaInstalar = e; dispatchEvent(new Event('instalable')); });
+addEventListener('appinstalled', () => { window.ofertaInstalar = null; dispatchEvent(new Event('instalada')); });
 </script>
 <style>
 :root{color-scheme:light;--fondo:#f1f1ef;--tarjeta:#fff;--campo:#ececea;--tinta:#15181c;--suave:#5b6068;--linea:#e2e2df;--gris:#c9cac8;--asfalto:#1a1e23;
 --azul:#0a5bd0;--azultxt:#0a5bd0;--sobreazul:#fff;--verde:#0b6e49;--verdetxt:#0b6e49;--verdesuave:#dcefe5;--ambar:#f6b913;--ambartxt:#6b4a00;--ambarsuave:#fdf0cb;--rojo:#c4261d;--rojotxt:#b01e16;--rojosuave:#fbe3e0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fondo:#0c0e10;--tarjeta:#1a1d21;--campo:#282c31;--tinta:#f3f4f5;--suave:#a4aab3;--linea:#2d3137;--gris:#4a4f57;--asfalto:#23282e;
---azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0f7f55;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}}
+--azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0c744d;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}}
 :root[data-theme=dark]{color-scheme:dark;--fondo:#0c0e10;--tarjeta:#1a1d21;--campo:#282c31;--tinta:#f3f4f5;--suave:#a4aab3;--linea:#2d3137;--gris:#4a4f57;--asfalto:#23282e;
---azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0f7f55;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}
+--azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0c744d;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}
 html{-webkit-text-size-adjust:100%;background:var(--asfalto)}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input,select,textarea,button{font-family:inherit;touch-action:manipulation}
@@ -55,6 +63,8 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}details[ope
 .hoja{max-height:calc(var(--alto,100vh) - max(env(safe-area-inset-top,0px),12px) - 8px);margin-bottom:var(--teclado,0px);animation:sube .22s ease-out}
 @keyframes sube{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Tapa los montos en el selector de apps cuando el bloqueo está activo */
+#telon{position:fixed;inset:0;z-index:98;display:grid;place-content:center;background:var(--asfalto)}#telon[hidden]{display:none}#telon img{width:88px;height:88px;border-radius:20px}
 #arranque{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--verde);color:#fff;text-align:center}
 #arranque img{width:96px;height:96px;border-radius:22px}#arranque b{font-size:26px;line-height:1.1}#arranque p{margin:0;max-width:30ch}
 #arranque button{min-height:48px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:#0b6e49;font-size:17px;font-weight:600}
@@ -62,6 +72,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}details[ope
 </head>
 <body>
 <div id="raiz"></div>
+<div id="telon" hidden><img alt="" src="data:image/png;base64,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"></div>
 <div id="arranque" role="status"><img alt="" src="data:image/png;base64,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"><b>Luz Verde</b><p id="arranque-texto">Preparando tu semáforo…</p></div>
 
 <script>
@@ -111,11 +122,37 @@ const Motor = (() => {
     return (n < 0 && !cero ? '-' : '') + e.replace(/\B(?=(\d{3})+$)/g, '.') + (f ? ',' + f : '');
   };
 
+  /* ---------- datos de la persona ---------- */
+  /* Teléfono en formato internacional; sin código de país se asume Venezuela (+58). '' si no es válido. */
+  const telefono = t => {
+    const s = String(t == null ? '' : t).trim(), n = s.replace(/\D/g, '');
+    if (/[^\d\s()+.-]/.test(s)) return '';
+    if (/^\+|^00/.test(s)) { const i = n.replace(/^00/, ''); if (i.startsWith('58')) return /^58[24]\d{9}$/.test(i) ? '+' + i : ''; return /^[1-9]\d{7,14}$/.test(i) ? '+' + i : ''; }
+    const l = n.replace(/^58(?=[24]\d{9}$)/, '').replace(/^0/, '');
+    return /^[24]\d{9}$/.test(l) ? '+58' + l : '';
+  };
+  const telefonoBonito = t => (/^\+58\d{10}$/.test(t) ? `0${t.slice(3, 6)}-${t.slice(6, 9)}.${t.slice(9, 11)}.${t.slice(11)}` : t);
+  const correo = t => { const s = String(t == null ? '' : t).trim().toLowerCase(); return s.length <= 120 && /^[^\s@,;<>]+@[^\s@,;<>.]+(\.[^\s@,;<>.]+)*\.[a-z]{2,}$/.test(s) ? s : ''; };
+  const edad = (nac, hoy) => +hoy.slice(0, 4) - +nac.slice(0, 4) - (hoy.slice(5) < nac.slice(5) ? 1 : 0);
+  /* Devuelve { campo: mensaje } con lo que falta corregir. */
+  const revisarPerfil = (p, hoy) => {
+    const e = {}, nom = v => /^\p{L}[\p{L}\p{M}'’ .-]*$/u.test(v.trim()) && v.trim().length >= 2;
+    if (!nom(p.nombre)) e.nombre = p.nombre.trim() ? 'Usa solo letras.' : 'Escribe tu nombre.';
+    if (!nom(p.apellido)) e.apellido = p.apellido.trim() ? 'Usa solo letras.' : 'Escribe tu apellido.';
+    if (!p.nacimiento) e.nacimiento = 'Elige tu fecha de nacimiento.';
+    else { const a = edad(p.nacimiento, hoy); if (a < 10 || a > 110) e.nacimiento = 'Revisa el año.'; }
+    if (!telefono(p.telefono)) e.telefono = 'Escríbelo completo. Ej.: 0412-123.45.67';
+    if (!correo(p.correo)) e.correo = 'Revisa el correo. Ej.: nombre@correo.com';
+    return e;
+  };
+
   /* ---------- estado inicial ---------- */
   const inicial = () => ({
     v: 1,
-    cfg: { inicio: '2027-01-01', ahorroModo: 'pct', ahorroPct: 30, ahorroQ1: 0, ahorroQ2: 0, casheaPct: 40, respaldo: '', presupuestoListo: false, bienvenida: false },
-    tasas: { bcv: 949.22, compra: 1100, fecha: '' },
+    cfg: { inicio: '2027-01-01', ahorroModo: 'pct', ahorroPct: 30, ahorroQ1: 0, ahorroQ2: 0, casheaPct: 40, respaldo: '', presupuestoListo: false, bienvenida: false, perfilLuego: false, tasaAuto: true },
+    perfil: { nombre: '', apellido: '', nacimiento: '', telefono: '', correo: '' },
+    avisos: { cobro: true, tasa: true, consejo: true, lista: [] },
+    tasas: { bcv: 949.22, compra: 1100, fecha: '', manual: '' },
     hist: {},
     plantillas: [
       { id: 'p-bono', nombre: 'Bono primeros 7 días', usd: 0, dia: 7, q: 1, activa: true, tipo: 'Bono' },
@@ -142,7 +179,7 @@ const Motor = (() => {
     const pos = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? +v : d);
     const lista = (l, d, fn) => (Array.isArray(l) ? l.filter(o => o && typeof o === 'object').map(fn).filter(Boolean) : d);
     const uno = (v, op, d) => (op.includes(v) ? v : d);
-    const c = x.cfg || {}, t = x.tasas || {};
+    const c = x.cfg || {}, t = x.tasas || {}, p = x.perfil || {}, w = x.avisos || {};
     const S = {
       v: 1,
       cfg: {
@@ -150,8 +187,11 @@ const Motor = (() => {
         ahorroPct: Math.min(100, pos(c.ahorroPct, 30)), ahorroQ1: pos(c.ahorroQ1, b.cfg.ahorroQ1), ahorroQ2: pos(c.ahorroQ2, b.cfg.ahorroQ2),
         casheaPct: Math.min(50, Math.max(40, pos(c.casheaPct, 40))), respaldo: f(c.respaldo) || '', presupuestoListo: !!c.presupuestoListo,
         bienvenida: !!c.bienvenida || [x.gastos, x.ingresos, x.compras, x.cashea, x.metas].some(l => Array.isArray(l) && l.length > 0),
+        perfilLuego: !!c.perfilLuego, tasaAuto: c.tasaAuto !== false,
       },
-      tasas: { bcv: pos(t.bcv) || b.tasas.bcv, compra: pos(t.compra) || b.tasas.compra, fecha: f(t.fecha) || '' },
+      perfil: { nombre: txt(p.nombre).slice(0, 40), apellido: txt(p.apellido).slice(0, 40), nacimiento: f(p.nacimiento) || '', telefono: telefono(p.telefono), correo: correo(p.correo) },
+      avisos: { cobro: w.cobro !== false, tasa: w.tasa !== false, consejo: w.consejo !== false, lista: lista(w.lista, [], o => f(o.fecha) && o.clave && { clave: txt(o.clave), tipo: txt(o.tipo), titulo: txt(o.titulo), texto: typeof o.texto === 'string' ? o.texto.slice(0, 300) : '', fecha: o.fecha, leido: !!o.leido }).slice(0, 40) },
+      tasas: { bcv: pos(t.bcv) || b.tasas.bcv, compra: pos(t.compra) || b.tasas.compra, fecha: f(t.fecha) || '', manual: f(t.manual) || '' },
       hist: {},
       plantillas: lista(x.plantillas, b.plantillas, o => ({ id: txt(o.id) || id(), nombre: txt(o.nombre, 'Ingreso'), usd: pos(o.usd), dia: Math.min(31, Math.max(1, Math.round(pos(o.dia, 1)))), q: +o.q === 2 ? 2 : 1, activa: o.activa !== false, tipo: uno(o.tipo, ['Sueldo', 'Bono', 'Ticket', 'Extra'], 'Extra') })),
       ingresos: lista(x.ingresos, [], o => f(o.fecha) && { id: txt(o.id) || id(), fecha: o.fecha, per: /^\d{4}-(0[1-9]|1[0-2])-[12]$/.test(o.per) ? o.per : perDe(o.fecha), tipo: uno(o.tipo, ['Sueldo', 'Bono', 'Ticket', 'Extra'], 'Extra'), concepto: txt(o.concepto, 'Ingreso'), usd: pos(o.usd), tasa: pos(o.tasa) || b.tasas.bcv, pl: o.pl ? txt(o.pl) : null }),
@@ -342,12 +382,209 @@ const Motor = (() => {
     return { ...plan, pers, exceso, semanas: semanasAtraso(S, hoy, exceso), veredicto };
   };
 
+  /* Cobros y cuotas pendientes alrededor de una fecha, solo nombre y día: es lo que usan los avisos. */
+  const agenda = (S, hoy, adelante = 45) => {
+    const ini = perDe(S.cfg.inicio), pers = [];
+    for (let p = perMas(perDe(hoy), -1); p <= perDe(masDias(hoy, adelante)); p = perMas(p, 1)) if (p >= ini) pers.push(p);
+    return {
+      cobros: pers.flatMap(p => ingresosPer(S, p).items.filter(i => !i.real && i.usd > 0).map(i => ({ nombre: i.concepto, fecha: i.fecha }))),
+      cuotas: S.cashea.flatMap(k => k.cuotas.filter(c => !c.pag).map(c => ({ nombre: k.tienda, fecha: c.fecha }))),
+    };
+  };
+
   const mesIngresos = (S, mes) => {
     const l = S.ingresos.filter(i => i.fecha.slice(0, 7) === mes), usd = r2(suma(l, i => i.usd)), bs = r2(suma(l, i => i.usd * i.tasa));
     return { mes, lista: l.sort((a, b) => b.fecha.localeCompare(a.fecha)), usd, bs, tasa: usd > 0 ? bs / usd : 0 };
   };
 
-  return { DIAS_Q, num, r2, suma, id, iso, aFecha, masDias, dias, perDe, finMes, rango, perMas, leerNum, fmt, inicial, normalizar, tasaEn, ingresosPer, usdGasto, bsGasto, cuotaCat, gastoCat, fijosPer, planCashea, pagosCashea, deudaCashea, ahorroPer, resumen, saldoMeta, sinMeta, conSaldo, repartir, ritmo, semanasAtraso, textoAtraso, estimar, dividir, cuotaSegura, simular, mesIngresos };
+  return { DIAS_Q, num, r2, suma, id, iso, aFecha, masDias, dias, perDe, finMes, rango, perMas, leerNum, fmt, inicial, normalizar, tasaEn, ingresosPer, usdGasto, bsGasto, cuotaCat, gastoCat, fijosPer, planCashea, pagosCashea, deudaCashea, ahorroPer, resumen, saldoMeta, sinMeta, conSaldo, repartir, ritmo, semanasAtraso, textoAtraso, estimar, dividir, cuotaSegura, simular, mesIngresos, telefono, telefonoBonito, correo, edad, revisarPerfil, agenda };
+})();
+</script>
+
+<script>
+/* ============================================================
+   AVISOS: qué notificar y cuándo. Funciones puras, sin interfaz.
+   El mismo código corre en la página y en el service worker (sw.js).
+   Nunca incluye montos personales: puede verse en la pantalla bloqueada.
+   ============================================================ */
+const Avisos = (() => {
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const num = f => { const [y, m, d] = f.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const dias = (a, b) => num(b) - num(a);
+  const corta = f => `${+f.slice(8)} ${MES[+f.slice(5, 7) - 1]}`;
+  const bs = n => { const [e, d] = n.toFixed(2).split('.'); return 'Bs. ' + e.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + d; };
+  const lista = l => { const u = [...new Set(l)]; return u.length > 1 ? u.slice(0, -1).join(', ') + ' y ' + u[u.length - 1] : u[0] || ''; };
+  const porFecha = l => Object.entries((l || []).reduce((o, x) => { (o[x.fecha] = o[x.fecha] || []).push(x.nombre); return o; }, {})).sort((a, b) => a[0].localeCompare(b[0]));
+
+  const CADA = 3;                                   // un consejo cada tres días
+  const CONSEJOS = [
+    ['Págate primero', 'Aparta tu ahorro el mismo día que cobras, antes del primer gasto. Lo que sobra al final casi nunca sobra.'],
+    ['Anota al pagar', 'Registrar un gasto toma cinco segundos en la caja. En la noche ya no te acuerdas de la mitad.'],
+    ['Compara en dólares BCV', 'Un precio en bolívares engaña cuando la tasa se mueve. Divídelo entre la tasa BCV y compara eso.'],
+    ['Una lista antes del mercado', 'Entra con la lista hecha y un tope escrito. Lo que no está en la lista espera a la próxima quincena.'],
+    ['La regla de las 24 horas', 'Si no lo tenías previsto, déjalo para mañana. Si mañana todavía lo quieres y cabe en tu tope, cómpralo.'],
+    ['Cuotas con cabeza', 'Una cuota pequeña también ocupa tu próxima quincena. Prueba la compra en el simulador antes de aceptarla.'],
+    ['Tu fondo de emergencia', 'Empieza con una meta corta: dos semanas de gastos. Después la subes a un mes.'],
+    ['Suscripciones olvidadas', 'Revisa qué pagas cada mes por costumbre. Cancelar una sola puede pagar tu Internet.'],
+    ['Tope diario, no quincenal', 'Mirar cuánto puedes gastar hoy ayuda más que mirar el total. Está en tu pantalla principal.'],
+    ['Lo que no gastaste hoy', 'Cada día por debajo del tope sube el tope de los días siguientes. Aprovéchalo para el fin de semana.'],
+    ['Comida hecha en casa', 'Cocinar doble y guardar una porción te ahorra el almuerzo de mañana.'],
+    ['Junta tus vueltas', 'Hacer las diligencias en un solo viaje rinde más el tanque de gasolina.'],
+    ['Ponle nombre a tu meta', 'Se ahorra mejor para algo concreto con fecha que para «lo que salga».'],
+    ['Cobro extra', 'Si te llega dinero que no esperabas, manda la mitad a tu meta antes de decidir qué hacer con el resto.'],
+    ['Guarda un respaldo', 'Tus datos viven solo en este teléfono. Descarga un respaldo en Ajustes cada par de semanas.'],
+    ['Revisa los eventuales', 'Si cada quincena aparece un imprevisto, ya no es imprevisto: dale su propia categoría.'],
+    ['Precio por kilo', 'El empaque más grande no siempre sale más barato. Compara el precio por kilo o por litro.'],
+    ['Cierra la quincena', 'El último día, mira en qué se fue más. Ajusta una sola categoría para la próxima.'],
+    ['Una cuota menos', 'Cuando termines de pagar una compra en cuotas, sigue apartando ese monto, ahora para tu meta.'],
+    ['Efectivo a la vista', 'Si gastas divisas en efectivo, anótalas también: es la plata que más fácil se pierde de vista.'],
+  ];
+
+  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cuotas:[{nombre,fecha}],
+         tasa:{antes,ahora,vale}|null, nombre, nacimiento } */
+  const generar = d => {
+    const a = [], p = d.prefs || {}, pon = (clave, tipo, titulo, texto) => a.push({ clave, tipo, titulo, texto, fecha: d.hoy });
+    if (p.cobro !== false) {
+      for (const [f, n] of porFecha(d.cobros)) {
+        const t = dias(d.hoy, f), que = lista(n);
+        if (t === 0) pon(`cobro:${f}:hoy`, 'cobro', 'Hoy te toca cobrar', `${que}. Cuando te llegue, regístralo y aparta tu ahorro.`);
+        else if (t === 1 || t === 2) pon(`cobro:${f}:antes`, 'cobro', t === 1 ? 'Mañana te toca cobrar' : 'Estás a punto de cobrar', `${que}${t === 2 ? ', en 2 días' : ''}. Decide desde ya cuánto va a tu ahorro.`);
+        else if (t < 0 && t >= -3) pon(`cobro:${f}:paso`, 'cobro', '¿Ya cobraste?', `${que}, del ${corta(f)}, sigue sin registrar.`);
+      }
+      for (const [f, n] of porFecha(d.cuotas)) {
+        const t = dias(d.hoy, f), que = lista(n);
+        if (t === 0 || t === 1) pon(`cuota:${f}:antes`, 'cuota', t ? 'Mañana vence una cuota' : 'Hoy vence una cuota', `Cashea: ${que}.`);
+        else if (t < 0 && t >= -3) pon(`cuota:${f}:paso`, 'cuota', 'Cuota sin marcar como pagada', `Cashea: ${que}, venció el ${corta(f)}.`);
+      }
+    }
+    const t = d.tasa;
+    if (p.tasa !== false && t && t.antes > 0 && t.ahora > 0 && Math.abs(t.ahora - t.antes) >= 0.005) {
+      const sube = t.ahora > t.antes, v = Math.abs(t.ahora / t.antes - 1) * 100, luego = t.vale > d.hoy;
+      pon(`tasa:${t.vale}`, 'tasa', luego ? `La tasa BCV ${sube ? 'sube' : 'baja'} el ${corta(t.vale)}` : `La tasa BCV ${sube ? 'subió' : 'bajó'}`,
+        `De ${bs(t.antes)} a ${bs(t.ahora)} (${sube ? '+' : '−'}${v.toFixed(2).replace('.', ',')} %). $10 ${luego ? 'serán' : 'ahora son'} ${bs(t.ahora * 10)}.`);
+    }
+    if (d.nacimiento && d.nacimiento.slice(5) === d.hoy.slice(5)) pon(`cumple:${d.hoy.slice(0, 4)}`, 'cumple', `¡Feliz cumpleaños${d.nombre ? ', ' + d.nombre : ''}!`, 'Que este año te rinda más, y que tus metas lleguen antes de lo previsto.');
+    if (p.consejo !== false) {
+      const k = Math.floor(num(d.hoy) / CADA), c = CONSEJOS[k % CONSEJOS.length];
+      pon(`consejo:${k}`, 'consejo', c[0], c[1]);
+    }
+    return a;
+  };
+
+  /* Tasas públicas de DolarApi: la consulta no lleva ningún dato de la persona. */
+  const URL_TASAS = 'https://ve.dolarapi.com/v1/dolares';
+  const leerTasas = j => {
+    const de = k => (Array.isArray(j) ? j : []).find(x => x && x.fuente === k) || {}, o = de('oficial'), q = de('paralelo'), n = v => (Number.isFinite(+v) && +v > 0 ? Math.round(+v * 100) / 100 : 0);
+    const vale = /^\d{4}-\d{2}-\d{2}/.test(o.fechaActualizacion || '') ? o.fechaActualizacion.slice(0, 10) : '';
+    return n(o.promedio) && vale ? { bcv: n(o.promedio), compra: n(q.promedio), vale } : null;
+  };
+  const consultar = async (ms = 8000) => {
+    const c = new AbortController(), r = setTimeout(() => c.abort(), ms);
+    try { const x = await fetch(URL_TASAS, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); return x.ok ? leerTasas(await x.json()) : null; }
+    catch (e) { return null; } finally { clearTimeout(r); }
+  };
+  /* Un salto enorme de un día a otro suele ser un error de la fuente. */
+  const creible = (antes, ahora, diasPasados) => !(antes > 0) || diasPasados > 30 || (ahora / antes > 0.7 && ahora / antes < 1.5);
+
+  return { generar, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
+})();
+</script>
+
+<script>
+/* ============================================================
+   CERROJO: bloqueo y cifrado de los datos en el teléfono.
+   - Los datos se cifran (AES-GCM 256) con una llave al azar que solo existe en memoria con la app abierta.
+   - Esa llave se guarda envuelta: una vez con la contraseña (PBKDF2) y otra con la biometría del teléfono (WebAuthn).
+   - El rostro y la huella nunca llegan a la app: los verifica el teléfono.
+   ============================================================ */
+const Cerrojo = (() => {
+  const K = 'luzverde:cerrojo', VUELTAS = 600000, te = new TextEncoder(), td = new TextDecoder(), sub = window.crypto && window.crypto.subtle;
+  const azar = n => crypto.getRandomValues(new Uint8Array(n));
+  const a64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+  const de64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const falla = (c, m) => Object.assign(new Error(m || c), { code: c });
+  let reg = null, llave = null, porConfirmar = null;
+  try { const t = localStorage.getItem(K); if (t) reg = JSON.parse(t); } catch (e) { /* sin almacenamiento */ }
+  const grabar = r => { localStorage.setItem(K, JSON.stringify(r)); reg = r; };
+
+  const aes = (k, datos) => { const iv = azar(12); return sub.encrypt({ name: 'AES-GCM', iv }, k, datos).then(ct => ({ iv: a64(iv), ct: a64(ct) })); };
+  const deAes = (k, o) => sub.decrypt({ name: 'AES-GCM', iv: de64(o.iv) }, k, de64(o.ct));
+  const deClave = async (clave, sal, vueltas) => sub.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: vueltas }, await sub.importKey('raw', te.encode(clave.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const dePrf = async b => sub.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: te.encode('luz-verde') }, await sub.importKey('raw', b, 'HKDF', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const envolver = async (k, dek) => aes(k, await sub.exportKey('raw', dek));
+  const abrirSobre = async (k, sobre) => sub.importKey('raw', await deAes(k, sobre), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+
+  /* Llave no exportable en IndexedDB: se usa si el teléfono no da una llave propia con la biometría. */
+  const base = (modo, fn) => new Promise((ok, mal) => {
+    const p = indexedDB.open('luzverde', 1); p.onupgradeneeded = () => p.result.createObjectStore('k'); p.onerror = () => mal(p.error);
+    p.onsuccess = () => { const db = p.result, tx = db.transaction('k', modo), r = fn(tx.objectStore('k')); tx.oncomplete = () => { db.close(); ok(r && r.result); }; tx.onerror = () => { db.close(); mal(tx.error); }; };
+  });
+
+  /* ---------- contraseña ---------- */
+  const mala = c => {
+    if (c.length < 6) return 'Usa 6 caracteres o más.';
+    if (/^(.)\1+$/.test(c) || '01234567890123456789'.includes(c) || '98765432109876543210'.includes(c) || /^(contrase|password|qwerty|luzverde|abc123)/i.test(c)) return 'Es muy fácil de adivinar. Prueba otra.';
+    return '';
+  };
+  const preparar = async clave => {
+    const dek = await sub.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']), sal = azar(16);
+    return { dek, reg: { v: 1, idk: a64(azar(9)), sal: a64(sal), vueltas: VUELTAS, sobre: await envolver(await deClave(clave, sal, VUELTAS), dek), bio: null, tras: 60, fallos: 0, hasta: 0 } };
+  };
+  const conClave = async clave => {
+    if (Date.now() < reg.hasta) throw falla('espera');
+    try { const d = await abrirSobre(await deClave(clave, de64(reg.sal), reg.vueltas), reg.sobre); if (reg.fallos) grabar({ ...reg, fallos: 0, hasta: 0 }); return d; }
+    catch (e) { const n = (reg.fallos || 0) + 1; grabar({ ...reg, fallos: n, hasta: n >= 5 ? Date.now() + (n >= 10 ? 300 : 30) * 1000 : 0 }); throw falla('clave'); }
+  };
+
+  /* ---------- biometría del teléfono (Face ID, Touch ID, huella, rostro o su código) ---------- */
+  const hayBio = async () => { try { return window.self === window.top && !!sub && !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; } };
+  const prfDe = c => { const x = (c.getClientExtensionResults && c.getClientExtensionResults().prf) || {}; return { hay: !!x.enabled, valor: (x.results && x.results.first) || null }; };
+  const pedirBio = async b => {
+    const c = await navigator.credentials.get({ publicKey: { challenge: azar(32), timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: de64(b.id), transports: ['internal'] }], extensions: { prf: { eval: { first: de64(b.sal) } } } } });
+    if (!c || !(new Uint8Array(c.response.authenticatorData)[32] & 4)) throw falla('bio');      // el teléfono debe confirmar que verificó a la persona
+    return prfDe(c).valor;
+  };
+  const fijarBio = async (b, prf) => {
+    let k; if (prf) k = await dePrf(prf); else { k = await sub.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await base('readwrite', s => s.put(k, 'bio')); }
+    grabar({ ...reg, bio: { ...b, modo: prf ? 'prf' : 'llave', sobre: await envolver(k, llave) } }); porConfirmar = null;
+  };
+  /* Devuelve true si quedó activa, false si hace falta un segundo toque (confirmarBio). */
+  const crearBio = async quien => {
+    const sal = azar(32), pk = residentKey => ({ publicKey: {
+      challenge: azar(32), rp: { name: 'Luz Verde' }, user: { id: azar(16), name: 'Luz Verde', displayName: quien || 'Luz Verde' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey }, extensions: { prf: { eval: { first: sal } } },
+    } });
+    let c; try { c = await navigator.credentials.create(pk('preferred')); } catch (e) { if (e.name === 'NotAllowedError' || e.name === 'AbortError') throw e; c = await navigator.credentials.create(pk('discouraged')); }
+    const b = { id: a64(c.rawId), sal: a64(sal) }, p = prfDe(c);
+    if (p.valor || !p.hay) { await fijarBio(b, p.valor); return true; }
+    porConfirmar = b; return false;
+  };
+  const confirmarBio = async () => fijarBio(porConfirmar, await pedirBio(porConfirmar));
+  const conBio = async () => {
+    const b = reg.bio, prf = await pedirBio(b), k = b.modo === 'prf' ? prf && await dePrf(prf) : await base('readonly', s => s.get('bio'));
+    if (!k) throw falla('sinllave');
+    const d = await abrirSobre(k, b.sobre); if (reg.fallos) grabar({ ...reg, fallos: 0, hasta: 0 }); return d;
+  };
+  const quitarBio = () => { const b = reg.bio; grabar({ ...reg, bio: null }); base('readwrite', s => s.delete('bio')).catch(() => {}); try { PublicKeyCredential.signalUnknownCredential({ rpId: location.hostname, credentialId: b.id.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }).catch(() => {}); } catch (e) { /* opcional */ } };
+
+  /* ---------- datos ---------- */
+  const cifrar = async (x, k = llave) => JSON.stringify({ cifrado: 1, ...(await aes(k, te.encode(JSON.stringify(x)))) });
+  const leer = async (t, k = llave) => { const o = JSON.parse(t); return o && o.cifrado ? JSON.parse(td.decode(await deAes(k, o))) : o; };
+
+  return {
+    K, mala, hayBio, cifrar, leer, preparar, crearBio, confirmarBio, quitarBio,
+    puede: () => { try { return !!sub && !!localStorage; } catch (e) { return false; } },
+    activo: () => !!reg, abierto: () => !!llave, bio: () => !!(reg && reg.bio), tras: () => (reg ? reg.tras : 60), espera: () => (reg ? Math.max(0, Math.ceil((reg.hasta - Date.now()) / 1000)) : 0),
+    /* Otra pestaña pudo quitar o rehacer el bloqueo: en ese caso esta ya no debe escribir. */
+    vigente: () => { try { const r = JSON.parse(localStorage.getItem(K) || 'null'); return reg ? !!r && r.idk === reg.idk : !r; } catch (e) { return true; } },
+    adoptar: p => { grabar(p.reg); llave = p.dek; },
+    abrirConClave: async c => { llave = await conClave(c); }, abrirConBio: async () => { llave = await conBio(); },
+    cerrar: () => { llave = null; porConfirmar = null; },
+    ponerTras: s => grabar({ ...reg, tras: s }),
+    cambiarClave: async c => { const sal = azar(16); grabar({ ...reg, sal: a64(sal), vueltas: VUELTAS, sobre: await envolver(await deClave(c, sal, VUELTAS), llave), fallos: 0, hasta: 0 }); },
+    olvidar: () => { try { localStorage.removeItem(K); } catch (e) { /* nada */ } base('readwrite', s => s.delete('bio')).catch(() => {}); reg = null; llave = null; },
+  };
 })();
 </script>
 
@@ -376,8 +613,14 @@ function iniciarApp() {
 
   /* ---------- guardado: localStorage con respaldo en memoria ---------- */
   const CLAVE = 'luzverde:v1', CLAVE_VIEJA = 'ruta2027:v1', CLAVE_ANT = 'luzverde:anterior', SITIO = 'https://esegovia91.github.io/luz-verde/';
-  let guardaBien = true;
-  const guardar = S => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); guardaBien = true; } catch (e) { guardaBien = false; } };
+  let guardaBien = true, ultimo = null, turno = 0;
+  /* Con el bloqueo activo se guarda cifrado. Cifrar tarda unos milisegundos: solo escribe el cambio más reciente. */
+  const guardar = S => {
+    ultimo = S; const n = ++turno;
+    const poner = t => { if (!Cerrojo.vigente()) { location.reload(); return; } try { localStorage.setItem(CLAVE, t); guardaBien = true; } catch (e) { guardaBien = false; } };
+    if (!Cerrojo.activo()) poner(JSON.stringify(S));
+    else if (Cerrojo.abierto()) Cerrojo.cifrar(S).then(t => { if (n === turno) poner(t); }).catch(() => { guardaBien = false; });
+  };
   /* Quien empieza a mitad de año arranca en su quincena actual, no en enero */
   const nuevo = () => { const S = M.inicial(), q = M.rango(M.perDe(hoyReal()))[0]; if (q > S.cfg.inicio) S.cfg.inicio = q; return S; };
   const cargar = () => {
@@ -396,6 +639,29 @@ function iniciarApp() {
       const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.append(a); a.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* sin permiso */ } a.remove(); return ok;
     }
+  };
+
+  /* ============ TELÉFONO: instalación, notificaciones y salidas a otras apps ============ */
+  const UA = navigator.userAgent, esIOS = /iPhone|iPad|iPod/.test(UA) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), esAndroid = /Android/i.test(UA);
+  const esApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const hospedada = window.self === window.top && window.isSecureContext && /^http/.test(location.protocol);
+  const alargado = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 2;
+  const BIO = /iPhone/.test(UA) ? (alargado ? 'Face ID' : 'Touch ID') : esIOS ? 'Face ID o Touch ID' : esAndroid ? 'huella o rostro' : /Mac/.test(navigator.platform) ? 'Touch ID' : /Win/.test(navigator.platform) ? 'Windows Hello' : 'biometría';
+  const ICONO_BIO = /Touch|huella/.test(BIO) && BIO !== 'Face ID o Touch ID' ? 'Fingerprint' : 'ScanFace';
+  /* Compartir o elegir un archivo saca un momento de la app: eso no debe bloquearla. */
+  let permisoSalida = 0; const salida = () => { permisoSalida = Date.now() + 18e4; };
+
+  const permisoAvisos = () => (hospedada && 'Notification' in window && 'serviceWorker' in navigator ? Notification.permission : 'no');
+  const registroSW = async () => { try { return (await navigator.serviceWorker.getRegistration()) || null; } catch (e) { return null; } };
+  const notificar = async l => { if (permisoAvisos() !== 'granted' || !l.length) return false; const r = await registroSW(); if (!r) return false; let n = 0; for (const a of l.slice(0, 3)) try { await r.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es' }); n++; } catch (e) { /* no permitido */ } return n > 0; };
+  /* Android con la app instalada: revisa sola, más o menos una vez al día */
+  const revisionDiaria = async () => { try { const r = await registroSW(); if (!r || !r.periodicSync) return false; if ((await navigator.permissions.query({ name: 'periodic-background-sync' })).state !== 'granted') return false; await r.periodicSync.register('luzverde-diario', { minInterval: 432e5 }); return true; } catch (e) { return false; } };
+  const AGENDA = () => new URL('agenda.json', location.href).href;
+  const leerAgenda = async () => { try { const r = await (await caches.open('luzverde-datos')).match(AGENDA()); return r ? await r.json() : null; } catch (e) { return null; } };
+  const guardarAgenda = async S => {
+    if (!hospedada || !('caches' in window)) return; const a = await leerAgenda(), h = hoyReal();
+    const d = { prefs: { cobro: S.avisos.cobro, tasa: S.avisos.tasa, consejo: S.avisos.consejo }, auto: S.cfg.tasaAuto, ...M.agenda(S, h), tasa: { bcv: S.tasas.bcv, fecha: S.tasas.fecha }, enviados: [...new Set([...S.avisos.lista.map(x => x.clave), ...((a && a.enviados) || [])])].slice(0, 80) };
+    try { await (await caches.open('luzverde-datos')).put(AGENDA(), new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } })); } catch (e) { /* opcional */ }
   };
 
   const Ctx = createContext(null), useApp = () => useContext(Ctx);
@@ -418,7 +684,7 @@ function iniciarApp() {
   const Interruptor = ({ v, on, etiqueta }) => html`<button type="button" role="switch" aria-checked=${v} aria-label=${etiqueta} onClick=${() => on(!v)} className="flex h-[44px] w-[52px] shrink-0 items-center"><span className=${`flex h-[31px] w-[51px] items-center rounded-full p-0.5 transition-colors ${v ? 'bg-verde' : 'bg-gris'}`}><i className=${`h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${v ? 'translate-x-5' : ''}`}></i></span></button>`;
 
   const claseCampo = 'h-[52px] w-full rounded-2xl bg-campo px-3.5 text-[17px] text-tinta outline-none focus:ring-2 focus:ring-azul';
-  const Campo = ({ t, id, nota, children }) => html`<div className="block"><label htmlFor=${id} className="mb-1.5 block px-1 text-[15px] font-medium text-suave">${t}</label>${children}${nota && html`<p className="mt-1.5 px-1 text-[14px] leading-snug text-suave">${nota}</p>`}</div>`;
+  const Campo = ({ t, id, nota, error, children }) => html`<div className="block"><label htmlFor=${id} className="mb-1.5 block px-1 text-[15px] font-medium text-suave">${t}</label>${children}${error && html`<p id=${id + '-error'} role="alert" className="mt-1.5 px-1 text-[14px] font-medium leading-snug text-rojotxt">${error}</p>`}${nota && !error && html`<p className="mt-1.5 px-1 text-[14px] leading-snug text-suave">${nota}</p>`}</div>`;
   const Texto = ({ id, v, on, ...p }) => html`<input id=${id} type="text" autoComplete="off" maxLength="80" value=${v} onChange=${e => on(e.target.value)} className=${claseCampo} ...${p}/>`;
   const Fecha = ({ id, v, on }) => html`<input id=${id} type="date" value=${v} onChange=${e => e.target.value && on(e.target.value)} className=${claseCampo + ' appearance-none text-left'}/>`;
   const Elegir = ({ id, v, on, op }) => html`<div className="relative"><select id=${id} value=${v} onChange=${e => on(e.target.value)} className=${claseCampo + ' appearance-none pr-10'}>${op.map(([k, t]) => html`<option key=${k} value=${k}>${t}</option>`)}</select><${Icono} n="ChevronDown" c="pointer-events-none absolute right-3 top-[15px] text-suave"/></div>`;
@@ -460,9 +726,9 @@ function iniciarApp() {
   const Cabecera = () => {
     const { S, ponerTasa, real } = useApp(), al = S.tasas.fecha === real, br = S.tasas.compra / S.tasas.bcv - 1;
     return html`<header className="arriba-seguro sticky top-0 z-30 bg-asfalto text-white"><div className="mx-auto max-w-[480px] px-4 pb-2.5">
-      <div className="flex items-stretch gap-2"><${TasaRapida} k="bcv" t="Tasa BCV hoy"/><${TasaRapida} k="compra" t="Compra divisa hoy"/></div>
+      <div className="flex items-stretch gap-2"><${TasaRapida} k="bcv" t="Tasa BCV hoy"/><${TasaRapida} k="compra" t="Compra divisa"/><${Campana}/></div>
       <div className="flex min-h-[26px] items-center justify-between gap-2 pt-1.5 text-[13px]"><span className="opacity-80">Brecha ${pct(br)}</span>
-      ${al ? html`<span className="opacity-80">Tasas al día</span>` : html`<button type="button" onClick=${() => ponerTasa({})} className="-my-2.5 min-h-[44px] font-semibold text-[#ffd76a]">${S.tasas.fecha ? `Son del ${fechaC(S.tasas.fecha)}` : 'De referencia'} · confirmar</button>`}</div>
+      ${al ? html`<span className="opacity-80">Tasas al día${S.tasas.manual === real ? '' : ', automáticas'}</span>` : html`<button type="button" onClick=${() => ponerTasa({})} className="-my-2.5 min-h-[44px] font-semibold text-[#ffd76a]">${S.tasas.fecha ? `Son del ${fechaC(S.tasas.fecha)}` : 'De referencia'} · confirmar</button>`}</div>
     </div></header>`;
   };
 
@@ -482,11 +748,11 @@ function iniciarApp() {
   };
   const Guardian = () => {
     const { S, R, per, hoy, real, irA } = useApp(), t = S.tasas.bcv, activa = per === M.perDe(hoy), campo = { verde: 'bg-verde text-white', ambar: 'bg-ambar text-[#231a00]', rojo: 'bg-rojo text-white' }[R.estado];
-    const frase = !R.ing.total && !R.exceso ? 'Faltan tus cobros' : { verde: 'Tienes luz verde', ambar: 'Luz amarilla: queda poco', rojo: R.exceso > 0 ? 'Luz roja: te pasaste' : 'Tu plan no deja margen' }[R.estado];
+    const frase = !R.ing.total && !R.exceso ? 'Faltan tus cobros' : { verde: 'Tienes luz verde', ambar: 'Luz amarilla: queda poco', rojo: R.exceso > 0 ? 'Luz roja: te pasaste' : 'Tu plan no deja margen' }[R.estado], quien = S.perfil.nombre.split(' ')[0];
     return html`<div className=${campo}><div className="mx-auto max-w-[480px] px-4 pb-6 pt-1">
       <${NavPer} claro/>
       <div className="flex items-center justify-between gap-3 pt-2">
-        <div className="min-w-0"><p className="text-[17px] font-semibold">${frase}</p>
+        <div className="min-w-0"><p className="text-[17px] font-semibold leading-snug">${quien ? `${quien}, ${frase[0].toLowerCase()}${frase.slice(1)}` : frase}</p>
           <p className="pt-2 text-[15px] opacity-90">${R.exceso > 0 ? 'Exceso de la quincena' : 'Saldo libre que queda'}</p>
           <p className="cifra text-[clamp(38px,13vw,54px)] font-bold leading-none" data-prueba="saldo">${usd(R.exceso > 0 ? R.exceso : R.saldo)}</p>
           <p className="cifra pt-1.5 text-[17px] opacity-90">BCV · ${bs((R.exceso > 0 ? R.exceso : R.saldo) * t)}</p></div>
@@ -512,8 +778,9 @@ function iniciarApp() {
     </ul></section>`;
   };
   const Preparar = () => {
-    const { S, irA, abrir, ponerTasa, cambiar } = useApp();
-    const pasos = [[!!S.tasas.fecha, 'Confirma las tasas de hoy', 'Arriba, en la barra oscura', () => document.getElementById('tasa-bcv').focus()],
+    const { S, irA, abrir, cambiar, pedirAvisos, instalar } = useApp();
+    const pasos = [...(hospedada && esMovil ? [[esApp(), 'Instala la app en tu teléfono', 'Queda con su ícono, como las demás', instalar]] : []), [!!S.perfil.nombre, 'Completa tus datos', 'Nombre, nacimiento, teléfono y correo', () => abrir('perfil', {})], ...(Cerrojo.puede() ? [[Cerrojo.activo(), 'Protege la app', `Contraseña${esMovil ? ' y ' + BIO : ''}`, () => abrir('clave', {})]] : []), ...(permisoAvisos() !== 'no' ? [[permisoAvisos() !== 'default', 'Activa las notificaciones', 'Cobros, cambios de la tasa y consejos', pedirAvisos]] : []),
+      [!!S.tasas.fecha, 'Confirma las tasas de hoy', 'Arriba, en la barra oscura', () => document.getElementById('tasa-bcv').focus()],
       [S.plantillas.some(p => p.activa && p.usd > 0) || S.ingresos.length > 0, 'Escribe cuánto cobras', 'Sin tus cobros no hay tope que calcular', () => irA('ingresos')],
       [S.cfg.presupuestoListo, 'Ajusta tu presupuesto', 'Los montos que ves son de arranque', () => { cambiar(d => { d.cfg.presupuestoListo = true; }); irA('gastos'); }],
       [S.metas.length > 0, 'Crea tu primera meta', 'Para medir atrasos y fechas', () => { irA('metas'); abrir('meta', {}); }]];
@@ -695,32 +962,34 @@ function iniciarApp() {
       `Cashea: ${d.activas ? `${d.activas} ${d.activas === 1 ? 'deuda activa' : 'deudas activas'}, debo ${usd(d.usd)}` : '0 deudas activas'}`, ...(m.length ? ['', 'Metas ($ reales):', ...m.map(x => `- ${x.nombre}: ${usd(x.saldo)} de ${usd(x.monto)}${x.est ? `, llega ${fechaL(x.est)}` : ''}`)] : [])].join('\n');
   };
   const Ajustes = () => {
-    const { S, cambiar, abrir, aviso, real, leerRespaldo } = useApp(), c = S.cfg, ref = useRef(null), pon = o => cambiar(d => Object.assign(d.cfg, o)), [q1, s1] = useState(aTexto(c.ahorroQ1)), [q2, s2] = useState(aTexto(c.ahorroQ2));
+    const { S, cambiar, abrir, aviso, real, leerRespaldo, instalar } = useApp(), c = S.cfg, pf = S.perfil, ref = useRef(null), pon = o => cambiar(d => Object.assign(d.cfg, o)), [q1, s1] = useState(aTexto(c.ahorroQ1)), [q2, s2] = useState(aTexto(c.ahorroQ2));
     const nombre = `luz-verde-respaldo-${real}.json`;
     const bajar = async () => {
       const txt = JSON.stringify({ app: 'Luz Verde', exportado: new Date().toISOString(), ...S, cfg: { ...c, respaldo: real } }, null, 1), hecho = m => { pon({ respaldo: real }); aviso(m); };
       const arch = (() => { try { return new File([txt], nombre, { type: 'application/json' }); } catch (e) { return null; } })();
       if (descargasClaude) { try { await descargasClaude.save({ filename: nombre, data: new Blob([txt], { type: 'application/json' }) }); hecho('Respaldo guardado'); } catch (e) { if (e && e.code === 'declined') aviso('Respaldo cancelado'); else abrir('copia', { txt }); } return; }
       if (window.self !== window.top) { abrir('copia', { txt }); return; }
-      if (esMovil && arch && navigator.canShare && navigator.canShare({ files: [arch] })) { try { await navigator.share({ files: [arch], title: nombre }); hecho('Respaldo listo'); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      if (esMovil && arch && navigator.canShare && navigator.canShare({ files: [arch] })) { salida(); try { await navigator.share({ files: [arch], title: nombre }); hecho('Respaldo listo'); return; } catch (e) { if (e.name === 'AbortError') return; } }
       const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4e4); hecho('Respaldo descargado');
     };
     return html`<div className="mx-auto max-w-[480px] px-4"><${TituloTab}>Ajustes<//>
       ${!guardaBien && html`<${Tarjeta} c="mb-3 !bg-ambarsuave text-ambartxt"><p className="leading-snug"><strong>Solo en memoria.</strong> Este visor no permite guardar en el teléfono: descarga un respaldo antes de cerrar.</p><//>`}
-      <${Tarjeta} c="space-y-3"><h2 className="text-[20px] font-semibold">Respaldo</h2>
+      <button type="button" id="aj-perfil" onClick=${() => abrir('perfil', {})} className="block w-full text-left active:opacity-70"><${Tarjeta} c="flex items-center gap-3.5"><span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-verde text-[20px] font-bold text-white">${pf.nombre ? pf.nombre[0] + (pf.apellido[0] || '') : html`<${Icono} n="UserRound" t=${26}/>`}</span><span className="min-w-0 flex-1 leading-tight"><strong className="block truncate text-[18px] font-semibold">${pf.nombre ? `${pf.nombre} ${pf.apellido}` : 'Completa tus datos'}</strong><span className="block truncate pt-0.5 text-[15px] text-suave">${pf.nombre ? pf.correo : 'Nombre, nacimiento, teléfono y correo'}</span>${pf.telefono && html`<span className="block truncate text-[15px] text-suave">${M.telefonoBonito(pf.telefono)}</span>`}</span><${Icono} n="ChevronRight" c="text-suave" t=${20}/><//></button>
+      <${AjustesSeguridad}/><${AjustesAvisos}/>
+      <${Tarjeta} c="mt-3 space-y-3"><h2 className="text-[20px] font-semibold">Respaldo</h2>
         <${Boton} icono="Download" c="w-full !min-h-[56px]" onClick=${bajar}>Descargar Respaldo JSON<//>
-        <${Boton} icono="Upload" tipo="suave" c="w-full !min-h-[56px]" onClick=${() => ref.current.click()}>Cargar Respaldo JSON<//><input ref=${ref} id="archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
+        <${Boton} icono="Upload" tipo="suave" c="w-full !min-h-[56px]" onClick=${() => { salida(); ref.current.click(); }}>Cargar Respaldo JSON<//><input ref=${ref} id="archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
         <${Boton} icono="Share2" tipo="suave" c="w-full !min-h-[56px]" onClick=${() => abrir('compartir', {})}>Compartir Resumen<//>
-        <p className="text-[14px] leading-snug text-suave">${c.respaldo ? `Último respaldo: ${fechaL(c.respaldo)}.` : 'Aún no has hecho un respaldo.'} En iPhone elige «Guardar en Archivos» para dejarlo en iCloud Drive.</p><//>
+        <p className="text-[14px] leading-snug text-suave">${c.respaldo ? `Último respaldo: ${fechaL(c.respaldo)}.` : 'Aún no has hecho un respaldo.'} ${esIOS ? 'Elige «Guardar en Archivos» para dejarlo en iCloud Drive. ' : ''}El archivo no va cifrado e incluye tus datos: guárdalo en un lugar privado.</p><//>
       <${Tarjeta} c="mt-3 space-y-4"><h2 className="text-[20px] font-semibold">Ahorro para metas</h2><${Segmento} id="Modo de ahorro" v=${c.ahorroModo} on=${v => pon({ ahorroModo: v })} op=${[['pct', '% del ingreso'], ['fijo', 'Monto fijo']]}/>
         ${c.ahorroModo === 'pct' ? html`<div><label htmlFor="ah-pct" className="flex items-baseline justify-between"><span className="text-suave">De cada quincena</span><span className="cifra text-[24px] font-bold">${fmt(c.ahorroPct, 0)} %</span></label><input id="ah-pct" type="range" min="0" max="70" step="1" value=${c.ahorroPct} onChange=${e => pon({ ahorroPct: +e.target.value })} className="h-[44px] w-full accent-[var(--azul)]"/></div>` : html`<div className="grid grid-cols-2 gap-3"><${Campo} t="Quincena 1" id="ah-1"><${Monto} id="ah-1" v=${q1} on=${v => { s1(v); pon({ ahorroQ1: leerNum(v) }); }}/><//><${Campo} t="Quincena 2" id="ah-2"><${Monto} id="ah-2" v=${q2} on=${v => { s2(v); pon({ ahorroQ2: leerNum(v) }); }}/><//></div>`}
         <p className="text-[14px] leading-snug text-suave">En $ BCV. Se resta antes de calcular tu gasto libre.</p><//>
       <${Tarjeta} c="mt-3 space-y-2"><h2 className="text-[20px] font-semibold">Límite de Cashea</h2><label htmlFor="ca-pct" className="flex items-baseline justify-between"><span className="text-suave">Del tope libre quincenal</span><span className="cifra text-[24px] font-bold">${fmt(c.casheaPct, 0)} %</span></label><input id="ca-pct" type="range" min="40" max="50" step="1" value=${c.casheaPct} onChange=${e => pon({ casheaPct: +e.target.value })} className="h-[44px] w-full accent-[var(--azul)]"/><//>
       <${Tarjeta} c="mt-3"><${Campo} t="Inicio del plan" id="aj-ini" nota="Antes de esta fecha, el Guardián muestra la primera quincena prevista."><${Fecha} id="aj-ini" v=${c.inicio} on=${v => pon({ inicio: v })}/><//><//>
-      <details className="mt-3 rounded-[20px] bg-tarjeta px-4"><summary className="flex min-h-[56px] cursor-pointer items-center justify-between font-semibold">Ponerla en tu teléfono<${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></summary><ol className="list-decimal space-y-2 pb-4 pl-5 leading-snug text-suave"><li>En iPhone, abre la dirección web en Safari, toca Compartir y luego «Agregar a inicio».</li><li>En Android, ábrela en Chrome, toca el menú y luego «Instalar app».</li><li>Úsala siempre desde el ícono: en iPhone, el ícono y Safari guardan los datos por separado.</li><li>Si ya anotaste en el navegador, descarga el respaldo allí y cárgalo en el ícono.</li></ol></details>
+      ${hospedada && !esApp() && html`<${Boton} icono="Download" tipo="suave" c="mt-3 w-full !min-h-[56px]" onClick=${instalar}>Instalar en este equipo<//>`}
       <${Boton} icono="Share2" tipo="suave" c="mt-3 w-full" onClick=${() => abrir('compartir', { texto: 'Te comparto Luz Verde, una app gratis para saber cuánto puedes gastar cada quincena sin tocar tu ahorro. Funciona en iPhone y Android: ' + SITIO })}>Compartir la app con alguien<//>
       <${Boton} tipo="rojo" icono="Trash2" c="mt-3 w-full" onClick=${() => abrir('borrar', {})}>Borrar todos los datos<//>
-      <p className="px-1 pt-4 text-[14px] leading-snug text-suave">Tus datos se quedan en este teléfono: la app no los envía a ningún servidor, y quien la reciba empieza con la suya vacía. Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea y del BCV.</p></div>`;
+      <p className="px-1 pt-4 text-[14px] leading-snug text-suave">Tus datos se quedan en este teléfono: la app no los envía a ningún servidor, y quien la reciba empieza con la suya vacía. Lo único que consulta son las tasas públicas de DolarApi. Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea y del BCV.</p></div>`;
   };
 
   /* ============ HOJAS ============ */
@@ -813,8 +1082,8 @@ function iniciarApp() {
   const HojaCompartir = ({ o }) => {
     const { S, R, E, hoy, aviso, cerrar } = useApp(), t = o.texto || textoResumen(S, R, E, hoy);
     return html`<${Hoja} titulo=${o.texto ? 'Compartir la app' : 'Compartir resumen'}><pre className="whitespace-pre-wrap rounded-2xl bg-tarjeta p-4 font-sans text-[16px] leading-snug">${t}</pre>
-      ${navigator.share && window.self === window.top && html`<${Boton} icono="Share2" c="w-full" onClick=${async () => { try { await navigator.share({ text: t }); cerrar(); } catch (e) { /* cancelado */ } }}>Compartir<//>`}
-      <a href=${'https://wa.me/?text=' + encodeURIComponent(t)} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-verde px-4 text-[17px] font-semibold text-white active:opacity-70"><${Icono} n="MessageCircle" t=${20}/>Abrir en WhatsApp</a>
+      ${navigator.share && window.self === window.top && html`<${Boton} icono="Share2" c="w-full" onClick=${async () => { salida(); try { await navigator.share({ text: t }); cerrar(); } catch (e) { /* cancelado */ } }}>Compartir<//>`}
+      <a href=${'https://wa.me/?text=' + encodeURIComponent(t)} target="_blank" rel="noopener noreferrer" onClick=${salida} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-verde px-4 text-[17px] font-semibold text-white active:opacity-70"><${Icono} n="MessageCircle" t=${20}/>Abrir en WhatsApp</a>
       <${Boton} icono="Copy" tipo="suave" c="w-full" onClick=${async () => aviso((await copiar(t)) ? 'Texto copiado' : 'No se pudo copiar: mantén presionado el texto')}>Copiar texto<//><//>`;
   };
   const HojaCopia = ({ o }) => {
@@ -827,78 +1096,283 @@ function iniciarApp() {
   };
   const HojaBorrar = () => {
     const { reemplazar, cerrar } = useApp();
-    return html`<${Hoja} titulo="Borrar todo"><p className="leading-snug">Se borran ingresos, gastos, cuotas, compras de divisas y metas de este teléfono. Descarga antes un respaldo si quieres conservarlos.</p><${Boton} tipo="rojo" icono="Trash2" c="w-full" onClick=${() => { reemplazar(nuevo(), 'Datos borrados'); cerrar(); }}>Borrar todo<//><//>`;
+    return html`<${Hoja} titulo="Borrar todo"><p className="leading-snug">Se borran tus datos personales, ingresos, gastos, cuotas, compras de divisas y metas de este teléfono. Descarga antes un respaldo si quieres conservarlos.</p><${Boton} tipo="rojo" icono="Trash2" c="w-full" onClick=${() => { reemplazar(nuevo(), 'Datos borrados'); cerrar(); }}>Borrar todo<//><//>`;
   };
-  const HOJAS = { gasto: HojaGasto, ingreso: HojaIngreso, plantilla: HojaPlantilla, cat: HojaCat, meta: HojaMeta, abono: HojaAbono, compra: HojaCompra, casheaDet: HojaCashea, compartir: HojaCompartir, copia: HojaCopia, importar: HojaImportar, borrar: HojaBorrar };
+  /* ============ PERFIL ============ */
+  const PERFIL0 = { nombre: '', apellido: '', nacimiento: '', telefono: '', correo: '' };
+  const limpiarPerfil = f => { const n = s => s.trim().replace(/\s+/g, ' ').replace(/^\p{Ll}/u, c => c.toUpperCase()); return { nombre: n(f.nombre), apellido: n(f.apellido), nacimiento: f.nacimiento, telefono: M.telefono(f.telefono), correo: M.correo(f.correo) }; };
+  const CamposPerfil = ({ f, on, err }) => {
+    const x = (k, t, p, nota) => html`<${Campo} t=${t} id=${'pf-' + k} error=${err[k]} nota=${nota}><${Texto} id=${'pf-' + k} v=${f[k]} on=${on(k)} aria-invalid=${!!err[k]} aria-describedby=${err[k] ? `pf-${k}-error` : undefined} ...${p}/><//>`;
+    return html`<div className="space-y-4"><div className="grid grid-cols-2 gap-3">${x('nombre', 'Primer nombre', { autoComplete: 'given-name', autoCapitalize: 'words', maxLength: 40, enterKeyHint: 'next' })}${x('apellido', 'Primer apellido', { autoComplete: 'family-name', autoCapitalize: 'words', maxLength: 40, enterKeyHint: 'next' })}</div>
+      <${Campo} t="Fecha de nacimiento" id="pf-nacimiento" error=${err.nacimiento} nota=${esIOS && !f.nacimiento ? 'Toca el campo para elegir día, mes y año.' : null}><input id="pf-nacimiento" type="date" autoComplete="bday" min="1916-01-01" max=${hoyReal()} value=${f.nacimiento} onChange=${e => on('nacimiento')(e.target.value)} aria-invalid=${!!err.nacimiento} aria-describedby=${err.nacimiento ? 'pf-nacimiento-error' : undefined} className=${claseCampo + ' appearance-none text-left'}/><//>
+      ${x('telefono', 'Teléfono', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', maxLength: 24, placeholder: '0412-000.00.00', enterKeyHint: 'next' })}
+      ${x('correo', 'Correo', { type: 'email', inputMode: 'email', autoComplete: 'email', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false, maxLength: 120, placeholder: 'nombre@correo.com', enterKeyHint: 'done' })}</div>`;
+  };
+  /* Valida, muestra los errores y lleva al primer campo que falta */
+  const usarPerfil = ini => {
+    const [f, setF] = useState({ ...ini, telefono: M.telefonoBonito(ini.telefono) }), [err, setErr] = useState({});
+    const on = k => v => { setF(x => ({ ...x, [k]: v })); setErr(e => { const { [k]: _, ...r } = e; return r; }); };
+    const listo = () => { const e = M.revisarPerfil(f, hoyReal()), k = Object.keys(e)[0]; setErr(e); if (k) { const el = document.getElementById('pf-' + k); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); } return null; } return limpiarPerfil(f); };
+    return { f, on, err, listo };
+  };
+  const HojaPerfil = () => {
+    const { S, cambiar, cerrar } = useApp(), p = usarPerfil(S.perfil);
+    return html`<${Hoja} titulo="Mis datos" onGuardar=${() => { const d = p.listo(); if (d) { cambiar(x => { x.perfil = d; }, 'Datos guardados'); cerrar(); } }}><${CamposPerfil} ...${p}/><p className="px-1 text-[14px] leading-snug text-suave">Se guardan solo en este teléfono y en los respaldos que descargues.</p><//>`;
+  };
+
+  /* ============ INSTALAR ============ */
+  const HojaInstalar = () => {
+    const { S } = useApp();
+    const pasos = esIOS ? [['Share', 'Toca Compartir', 'Está en la barra de Safari. Si no lo ves, toca primero los tres puntos (···).'], ['SquarePlus', 'Elige «Agregar a inicio»', 'Baja en la lista. Si no aparece, toca «Ver más».'], ['Check', 'Toca Agregar', 'Si ves «Abrir como app web», déjalo activado.'], ['', 'Abre Luz Verde desde su ícono', S.cfg.bienvenida ? 'El ícono empieza vacío: descarga aquí un respaldo en Ajustes y cárgalo allí.' : 'Llena tus datos allí, no en Safari: cada uno guarda lo suyo.']]
+      : [['EllipsisVertical', 'Abre el menú del navegador', 'En Chrome son los tres puntos de arriba a la derecha.'], ['Download', 'Elige «Instalar app»', 'En algunos teléfonos dice «Agregar a pantalla principal».'], ['', 'Abre Luz Verde desde su ícono', 'Queda junto a tus demás apps.']];
+    return html`<${Hoja} titulo="Instalar Luz Verde"><p className="leading-snug text-suave">Queda con su ícono, a pantalla completa, y abre sin internet.</p><${Tarjeta} c="!py-1"><ol className="divide-y divide-linea">${pasos.map(([i, t, s], k) => html`<li key=${k} className="flex items-center gap-3.5 py-3.5">${i ? html`<span className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-2xl bg-campo text-azultxt"><${Icono} n=${i} t=${26}/></span>` : html`<img src=${document.querySelector('link[rel=icon]').href} alt="" className="h-[48px] w-[48px] shrink-0 rounded-[11px]"/>`}<span className="leading-tight"><strong className="font-semibold">${k + 1}. ${t}</strong><span className="block pt-1 text-[15px] leading-snug text-suave">${s}</span></span></li>`)}</ol><//><//>`;
+  };
+
+  /* ============ AVISOS ============ */
+  const ICONO_AVISO = { cobro: 'Landmark', cuota: 'CreditCard', tasa: 'TrendingUp', consejo: 'Lightbulb', cumple: 'Cake' };
+  const Campana = () => {
+    const { S, abrir } = useApp(), n = S.avisos.lista.filter(a => !a.leido).length;
+    return html`<button type="button" id="campana" aria-label=${n ? `Avisos, ${n} sin leer` : 'Avisos'} onClick=${() => abrir('avisos', {})} className="relative grid w-[46px] shrink-0 place-items-center rounded-xl bg-white/15 active:opacity-60"><${Icono} n="Bell" t=${23}/>${n > 0 && html`<span className="cifra absolute -right-1 -top-1 grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[#ff4a3d] px-1 text-[12px] font-bold leading-none text-[#1c0000]">${n}</span>`}</button>`;
+  };
+  const HojaAvisos = () => {
+    const { S, cambiar, real, pedirAvisos } = useApp(), [nuevos] = useState(() => new Set(S.avisos.lista.filter(a => !a.leido).map(a => a.clave))), p = permisoAvisos();
+    useEffect(() => { if (nuevos.size) cambiar(d => { d.avisos.lista.forEach(a => { a.leido = true; }); }); }, []);
+    const cuando = f => { const n = M.dias(f, real); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : fechaC(f); };
+    return html`<${Hoja} titulo="Avisos">
+      ${p === 'default' && html`<${Tarjeta} c="space-y-3"><p className="leading-snug">Recibe estos avisos también en la pantalla de tu teléfono.</p><${Boton} icono="BellRing" c="w-full" onClick=${pedirAvisos}>Activar notificaciones<//><//>`}
+      ${S.avisos.lista.length ? html`<${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${S.avisos.lista.map(a => html`<li key=${a.clave} className="flex gap-3 py-3.5"><span className=${'pt-0.5 ' + (nuevos.has(a.clave) ? 'text-azultxt' : 'text-suave')}><${Icono} n=${a.tipo === 'tasa' && /baj/.test(a.titulo) ? 'TrendingDown' : ICONO_AVISO[a.tipo] || 'Bell'} t=${22}/></span><div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-2 leading-tight"><strong className="font-semibold">${a.titulo}</strong><span className="shrink-0 text-[14px] text-suave">${cuando(a.fecha)}</span></p><p className="pt-1 text-[16px] leading-snug text-suave">${a.texto}</p></div></li>`)}</ul><//>` : html`<p className="px-1 leading-snug text-suave">Todavía no hay avisos. Aquí verás cuándo te toca cobrar, los cambios de la tasa y algún consejo.</p>`}
+    <//>`;
+  };
+  const AjustesAvisos = () => {
+    const { S, cambiar, aviso, pedirAvisos, instalar } = useApp(), a = S.avisos, p = permisoAvisos(), falta = p === 'no' && hospedada && !esApp();
+    const F = ({ t, s, v, on }) => html`<div className="flex min-h-[56px] items-center justify-between gap-3 py-1"><span className="leading-tight">${t}${s && html`<span className="block pt-0.5 text-[14px] leading-snug text-suave">${s}</span>`}</span><${Interruptor} v=${v} etiqueta=${t} on=${on}/></div>`;
+    const pon = k => v => cambiar(d => { d.avisos[k] = v; });
+    return html`<${Tarjeta} c="mt-3"><h2 className="text-[20px] font-semibold">Avisos y tasas</h2>
+      ${p === 'default' && html`<${Boton} icono="BellRing" c="mt-3 w-full !min-h-[56px]" onClick=${pedirAvisos}>Activar notificaciones<//>`}
+      ${p === 'granted' && html`<${Boton} icono="BellRing" tipo="suave" c="mt-3 w-full" onClick=${async () => { if (!(await notificar([{ clave: 'prueba', titulo: 'Así te avisará Luz Verde', texto: 'Cobros, cambios de la tasa y algún consejo.' }]))) aviso('El teléfono no mostró la notificación'); }}>Probar una notificación<//>`}
+      ${p === 'denied' && html`<p className="pt-2 leading-snug text-suave">Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono, en Notificaciones, Luz Verde.</p>`}
+      ${falta && html`<p className="pt-2 leading-snug text-suave">Para recibir notificaciones, primero instala la app en tu pantalla de inicio.</p><${Boton} icono="Download" tipo="suave" c="mt-3 w-full" onClick=${instalar}>Instalar<//>`}
+      <div className="divide-y divide-linea pt-2">
+        <${F} t="Cobros y cuotas" s="Dos días antes y el mismo día" v=${a.cobro} on=${pon('cobro')}/>
+        <${F} t="Cambios de la tasa BCV" v=${a.tasa} on=${pon('tasa')}/>
+        <${F} t="Consejos" s="Uno cada tres días" v=${a.consejo} on=${pon('consejo')}/>
+        <${F} t="Actualizar las tasas solas" s="BCV y mercado, según DolarApi. La que escribas tú manda ese día." v=${S.cfg.tasaAuto} on=${v => cambiar(d => { d.cfg.tasaAuto = v; })}/></div>
+      <p className="pt-2 text-[14px] leading-snug text-suave">${esIOS ? 'En iPhone, los avisos salen cuando abres la app. Con la app cerrada todavía no llegan.' : esAndroid ? 'En Android con la app instalada, revisa sola cerca de una vez al día, según cuánto la uses.' : 'En la computadora, los avisos salen cuando abres la app.'}</p><//>`;
+  };
+
+  /* ============ SEGURIDAD ============ */
+  const textoBio = e => (e.code === 'sinllave' ? `Hay que activar ${BIO} otra vez. Entra con tu contraseña y hazlo en Ajustes.` : e.name === 'NotAllowedError' || e.name === 'AbortError' ? 'No se completó. Inténtalo otra vez.' : 'Tu teléfono no lo permitió. Usa tu contraseña.');
+  const textoClave = e => (e.code === 'espera' || Cerrojo.espera() > 0 ? 'Demasiados intentos.' : e.code === 'clave' ? 'Esa no es la contraseña.' : 'No se pudo comprobar. Inténtalo otra vez.');
+  const usarEspera = () => { const [s, setS] = useState(Cerrojo.espera()); useEffect(() => { const i = setInterval(() => setS(Cerrojo.espera()), 500); return () => clearInterval(i); }, []); return [s, () => setS(Cerrojo.espera())]; };
+  const CampoClave = ({ id, v, on, nueva, foco, ver, setVer, c = claseCampo }) => html`<div className="relative"><input type="text" autoComplete="username" value="Luz Verde" readOnly tabIndex="-1" aria-hidden="true" className="hidden"/><input id=${id} type=${ver ? 'text' : 'password'} autoComplete=${nueva ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect="off" spellCheck=${false} maxLength="64" enterKeyHint="done" data-foco=${foco ? '1' : undefined} value=${v} onChange=${e => on(e.target.value)} className=${c + ' pr-[52px]'}/>${setVer && html`<button type="button" aria-label=${ver ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick=${() => setVer(!ver)} className="absolute right-0 top-0 grid h-[52px] w-[50px] place-items-center opacity-70 active:opacity-40"><${Icono} n=${ver ? 'EyeOff' : 'Eye'}/></button>`}</div>`;
+  const Mal = ({ children, c = 'text-rojotxt' }) => (children ? html`<p role="alert" className=${'px-1 text-[15px] font-medium leading-snug ' + c}>${children}</p>` : null);
+
+  const ActivarBio = ({ listo }) => {
+    const { S } = useApp(), [m, setM] = useState(''), [dos, setDos] = useState(false), [oc, setOc] = useState(false);
+    const ir = async () => {
+      setOc(true); setM(''); salida();
+      try { if (dos) await Cerrojo.confirmarBio(); else if (!(await Cerrojo.crearBio(`${S.perfil.nombre} ${S.perfil.apellido}`.trim()))) { setDos(true); setOc(false); return; } listo(); return; } catch (e) { setM(textoBio(e)); }
+      setOc(false);
+    };
+    return html`<div className="flex flex-col items-center gap-3 py-3 text-center"><span className="grid h-[84px] w-[84px] place-items-center rounded-[26px] bg-verdesuave text-verdetxt"><${Icono} n=${ICONO_BIO} t=${48} g=${1.7}/></span><h3 className="text-[24px] font-bold leading-tight">${dos ? 'Un toque más para confirmar' : `Abre con ${BIO}`}</h3><p className="max-w-[34ch] leading-snug text-suave">Usa el mismo bloqueo de tu teléfono. Tu rostro y tu huella no salen de él: la app solo recibe un sí o un no.</p></div>
+      <${Mal}>${m}<//><${Boton} icono=${ICONO_BIO} c="w-full !min-h-[56px]" disabled=${oc} onClick=${ir}>${dos ? 'Confirmar' : `Activar ${BIO}`}<//>${esIOS && !dos && html`<p className="px-1 text-[14px] leading-snug text-suave">Tu iPhone lo mostrará como «llave de acceso» y puede pedirte activar el llavero de iCloud.</p>`}`;
+  };
+  const NuevaClave = ({ usar, accion, titulo, children }) => {
+    const [a, setA] = useState(''), [b, setB] = useState(''), [ver, setVer] = useState(false), [m, setM] = useState(''), [oc, setOc] = useState(false);
+    const ir = async () => { const x = Cerrojo.mala(a) || (a !== b ? 'Las dos contraseñas no coinciden.' : ''); setM(x); if (x || oc) return; setOc(true); try { await usar(a); } catch (e) { setM('No se pudo activar. Tus datos siguen como estaban.'); setOc(false); } };
+    return html`<${Hoja} titulo=${titulo} accion=${oc ? 'Un momento…' : accion} puede=${!!a && !!b && !oc} onGuardar=${ir}>${children}
+      <${Campo} t="Contraseña" id="cl-1" nota="6 caracteres o más. Letras, números o ambos."><${CampoClave} id="cl-1" nueva foco v=${a} on=${v => { setA(v); setM(''); }} ver=${ver} setVer=${setVer}/><//>
+      <${Campo} t="Escríbela otra vez" id="cl-2"><${CampoClave} id="cl-2" nueva v=${b} on=${v => { setB(v); setM(''); }} ver=${ver}/><//><${Mal}>${m}<//>
+      <p className="px-1 text-[14px] leading-snug text-suave">Guárdala bien: nadie puede recuperarla por ti. Si la olvidas, habría que borrar los datos y cargar un respaldo.</p><//>`;
+  };
+  const HojaClave = ({ o }) => {
+    const { activarClave, cerrar, aviso } = useApp(), [bio, setBio] = useState(false);
+    if (bio) return html`<${Hoja} titulo="Contraseña activada"><${ActivarBio} listo=${() => { cerrar(); aviso('Listo: seguridad alta'); }}/><${Boton} tipo="suave" c="w-full" onClick=${cerrar}>Ahora no<//><//>`;
+    return html`<${NuevaClave} titulo="Proteger la app" accion="Activar" usar=${async c => { await activarClave(c); if (await Cerrojo.hayBio()) { if (document.activeElement) document.activeElement.blur(); setBio(true); } else { cerrar(); aviso('Contraseña activada'); } }}><p className="leading-snug">${o.primera ? 'Un último paso, y puedes dejarlo para después. ' : ''}Crea una contraseña para abrir Luz Verde. Con ella se cifran tus datos en este teléfono.</p><//>`;
+  };
+  const HojaBio = () => { const { cerrar, aviso } = useApp(); return html`<${Hoja} titulo=${BIO}><${ActivarBio} listo=${() => { cerrar(); aviso(`${Cap(BIO)}: activado`); }}/><//>`; };
+  /* Antes de cambiar o quitar el bloqueo, hay que demostrar quién eres */
+  const Verificar = ({ titulo, texto, onOk }) => {
+    const [c, setC] = useState(''), [ver, setVer] = useState(false), [m, setM] = useState(''), [oc, setOc] = useState(false), [seg, mirar] = usarEspera();
+    const ir = async (fn, txt) => { setOc(true); setM(''); try { await fn(); await onOk(); return; } catch (e) { setM(txt(e)); setC(''); mirar(); } setOc(false); };
+    return html`<${Hoja} titulo=${titulo} accion="Seguir" puede=${!!c && !oc && !seg} onGuardar=${() => ir(() => Cerrojo.abrirConClave(c), textoClave)}><p className="leading-snug">${texto}</p><${Campo} t="Contraseña actual" id="ve-clave"><${CampoClave} id="ve-clave" foco v=${c} on=${setC} ver=${ver} setVer=${setVer}/><//><${Mal}>${m}${seg > 0 && ` Espera ${seg} s.`}<//>${Cerrojo.bio() && html`<${Boton} tipo="suave" icono=${ICONO_BIO} c="w-full" disabled=${oc} onClick=${() => { salida(); ir(Cerrojo.abrirConBio, textoBio); }}>Usar ${BIO}<//>`}<//>`;
+  };
+  const HojaCambiarClave = () => {
+    const { cerrar, aviso } = useApp(), [ok, setOk] = useState(false);
+    if (!ok) return html`<${Verificar} titulo="Cambiar contraseña" texto="Primero confirma que eres tú." onOk=${() => setOk(true)}/>`;
+    return html`<${NuevaClave} titulo="Contraseña nueva" accion="Guardar" usar=${async c => { await Cerrojo.cambiarClave(c); cerrar(); aviso('Contraseña cambiada'); }}/>`;
+  };
+  const HojaQuitarClave = () => { const { quitarClave, cerrar, aviso } = useApp(); return html`<${Verificar} titulo="Quitar el bloqueo" texto="La app abrirá sin pedir nada y tus datos dejarán de estar cifrados." onOk=${() => { quitarClave(); cerrar(); aviso('Bloqueo quitado'); }}/>`; };
+
+  const AjustesSeguridad = () => {
+    const { abrir, bloquear, aviso } = useApp(), [hay, setHay] = useState(null), [, dibuja] = useState(0), act = Cerrojo.activo(), bio = Cerrojo.bio(), nivel = !act ? 'baja' : bio && Cerrojo.tras() <= 60 ? 'alta' : 'media';
+    useEffect(() => { Cerrojo.hayBio().then(setHay); }, []);
+    if (!Cerrojo.puede()) return null;
+    const F = ({ i, t, s, children }) => html`<div className="flex min-h-[60px] items-center gap-3 py-1.5"><span className="text-suave"><${Icono} n=${i} t=${24}/></span><span className="flex-1 leading-tight">${t}<span className="block pt-0.5 text-[14px] leading-snug text-suave">${s}</span></span>${children}</div>`;
+    return html`<${Tarjeta} c="mt-3" data-prueba="seguridad"><div className="flex items-center justify-between gap-2"><h2 className="text-[20px] font-semibold">Seguridad</h2><${Ficha} tono=${{ baja: 'rojo', media: 'ambar', alta: 'verde' }[nivel]} icono=${nivel === 'alta' ? 'ShieldCheck' : 'ShieldAlert'}>Seguridad ${nivel}<//></div>
+      ${nivel !== 'alta' && html`<p className="pt-2 leading-snug text-suave">${!act ? 'Quien tome tu teléfono desbloqueado puede ver tus cuentas. Ponle una contraseña.' : !bio && hay ? `Para subirla a alta, activa ${BIO}.` : bio ? 'Para subirla a alta, elige que se bloquee al salir o en 1 minuto.' : 'Tu teléfono no ofrece rostro ni huella a esta app. Si no tiene código de bloqueo, ponle uno en sus ajustes.'}</p>`}
+      <div className="divide-y divide-linea pt-1"><${F} i="KeyRound" t="Contraseña" s=${act ? 'Tus datos están cifrados' : 'Cifra tus datos en el teléfono'}><${Interruptor} v=${act} etiqueta="Bloqueo con contraseña" on=${v => abrir(v ? 'clave' : 'quitarClave', {})}/><//>
+        ${hay && html`<${F} i=${ICONO_BIO} t=${Cap(BIO)} s=${bio ? 'Abre con el bloqueo de tu teléfono' : 'Usa el bloqueo de tu teléfono'}><${Interruptor} v=${bio} etiqueta=${Cap(BIO)} on=${v => { if (!act) abrir('clave', {}); else if (v) abrir('bio', {}); else { Cerrojo.quitarBio(); dibuja(n => n + 1); aviso(`${Cap(BIO)}: desactivado`); } }}/><//>`}</div>
+      ${act && html`<div className="space-y-3 pt-3"><div><p className="px-1 pb-1.5 text-[15px] font-medium text-suave">Pedir la clave al volver</p><${Segmento} id="Cuándo bloquear" v=${Cerrojo.tras()} on=${v => { Cerrojo.ponerTras(v); dibuja(n => n + 1); }} op=${[[0, 'Siempre'], [60, 'Tras 1 min'], [300, 'Tras 5 min']]}/></div>
+        <div className="grid grid-cols-2 gap-3"><${Boton} tipo="suave" c="!px-2 !text-[16px]" onClick=${() => abrir('cambiarClave', {})}>Cambiar clave<//><${Boton} tipo="suave" icono="Lock" c="!px-2 !text-[16px]" onClick=${bloquear}>Bloquear ya<//></div></div>`}
+      <details className="mt-2 border-t border-linea"><summary className="flex min-h-[52px] cursor-pointer items-center justify-between text-[16px] text-azultxt">¿Y un video de mi cara, como en el banco?<${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></summary><p className="pb-2 text-[15px] leading-snug text-suave">El banco compara tu video con tu cédula en sus servidores. Luz Verde no tiene servidores ni guarda tu cara. ${/Face ID/.test(BIO) ? 'Face ID mide tu rostro en 3D dentro del teléfono, y una foto o un video no lo engañan.' : 'La verificación la hace el propio teléfono, con su lector de huella o su cámara.'}</p></details><//>`;
+  };
+
+  /* Pantalla de bloqueo */
+  const Cerrada = ({ alAbrir, borrar }) => {
+    const [c, setC] = useState(''), [ver, setVer] = useState(false), [m, setM] = useState(''), [oc, setOc] = useState(false), [olvido, setOlvido] = useState(0), [seg, mirar] = usarEspera(), viva = useRef(true);
+    const ir = async (fn, txt, callado) => { setOc(true); setM(''); try { await fn(); await alAbrir(); return; } catch (e) { if (!viva.current) return; Cerrojo.cerrar(); if (!callado) setM(txt(e)); setC(''); mirar(); } setOc(false); };
+    const conBio = callado => ir(Cerrojo.abrirConBio, textoBio, callado);
+    useEffect(() => { viva.current = true; const t = setTimeout(() => { if (Cerrojo.bio() && !document.hidden) conBio(true); }, 350); return () => { viva.current = false; clearTimeout(t); }; }, []);
+    return html`<div className="flex min-h-screen flex-col bg-asfalto text-white" data-prueba="cerrada"><form className="arriba-seguro mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-4 px-6 pb-10" onSubmit=${e => { e.preventDefault(); if (c && !oc && !seg) ir(() => Cerrojo.abrirConClave(c), textoClave); }}>
+      <div className="flex flex-col items-center gap-3 pb-2 text-center"><${Semaforo} e="rojo"/><h1 className="text-[28px] font-bold leading-tight">Luz Verde está bloqueada</h1></div>
+      ${Cerrojo.bio() && html`<button type="button" disabled=${oc} onClick=${() => conBio(false)} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-white text-[18px] font-semibold text-[#15181c] active:opacity-80 disabled:opacity-60"><${Icono} n=${ICONO_BIO} t=${24}/>Abrir con ${BIO}</button>`}
+      <div><label htmlFor="ce-clave" className="mb-1.5 block px-1 text-[15px] font-medium opacity-80">Contraseña</label><${CampoClave} id="ce-clave" v=${c} on=${v => { setC(v); setM(''); }} ver=${ver} setVer=${setVer} c="h-[52px] w-full rounded-2xl bg-white/15 px-3.5 text-[17px] text-white outline-none focus:ring-2 focus:ring-white"/></div>
+      <${Mal} c="text-[#ffb4ad]">${m}${seg > 0 && ` Espera ${seg} s.`}<//>
+      <button type="submit" disabled=${!c || oc || seg > 0} className="min-h-[56px] w-full rounded-2xl bg-[#37e08a] text-[18px] font-semibold text-[#06281a] active:opacity-80 disabled:opacity-40">${oc ? 'Abriendo…' : 'Abrir'}</button>
+      ${!olvido && html`<button type="button" onClick=${() => setOlvido(1)} className="min-h-[44px] text-[16px] opacity-90 active:opacity-60">Olvidé mi contraseña</button>`}
+      ${olvido > 0 && html`<div className="space-y-3 rounded-[20px] bg-white/10 p-4"><p className="leading-snug">${olvido === 1 ? `Tus datos están cifrados y nadie puede recuperar la contraseña.${Cerrojo.bio() ? ` Si puedes, entra con ${BIO} y cámbiala en Ajustes.` : ''} La otra salida es borrar los datos de este teléfono y cargar tu último respaldo.` : 'Se borra todo lo guardado en este teléfono y no se puede deshacer. ¿Seguro?'}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick=${() => setOlvido(0)} className="min-h-[48px] rounded-2xl bg-white/15 font-semibold active:opacity-60">Cancelar</button><button type="button" onClick=${() => (olvido === 1 ? setOlvido(2) : borrar())} className="min-h-[48px] rounded-2xl bg-[#ffb4ad] font-semibold text-[#3a0a07] active:opacity-60">${olvido === 1 ? 'Borrar datos' : 'Sí, borrar'}</button></div></div>`}
+    </form></div>`;
+  };
+
+  const HOJAS = { gasto: HojaGasto, ingreso: HojaIngreso, plantilla: HojaPlantilla, cat: HojaCat, meta: HojaMeta, abono: HojaAbono, compra: HojaCompra, casheaDet: HojaCashea, compartir: HojaCompartir, copia: HojaCopia, importar: HojaImportar, borrar: HojaBorrar, perfil: HojaPerfil, instalar: HojaInstalar, avisos: HojaAvisos, clave: HojaClave, bio: HojaBio, cambiarClave: HojaCambiarClave, quitarClave: HojaQuitarClave };
 
   /* ============ BIENVENIDA (primera vez) ============ */
-  const Bienvenida = () => {
-    const { S, hoy, cambiar, leerRespaldo } = useApp(), [n, setN] = useState(0), arch = useRef(null);
-    const [f, setF] = useState(() => ({ bcv: aTexto(S.tasas.bcv), compra: aTexto(S.tasas.compra), cob: Object.fromEntries(S.plantillas.map(p => [p.id, aTexto(p.usd)])), ah: S.cfg.ahorroPct, meta: '', monto: '', fecha: hoy.slice(0, 4) + '-12-31' })), on = k => v => setF(x => ({ ...x, [k]: v }));
+  const Bienvenida = ({ soloPerfil }) => {
+    const { S, hoy, cambiar, abrir, leerRespaldo, instalar } = useApp(), [n, setN] = useState(soloPerfil ? 1 : 0), arch = useRef(null), pf = usarPerfil(S.perfil), [traida, setTraida] = useState(false), toco = useRef(false);
+    const [f, setF] = useState(() => ({ bcv: aTexto(S.tasas.bcv), compra: aTexto(S.tasas.compra), cob: Object.fromEntries(S.plantillas.map(p => [p.id, aTexto(p.usd)])), ah: S.cfg.ahorroPct, meta: '', monto: '', fecha: hoy.slice(0, 4) + '-12-31' })), on = k => v => { if (k === 'bcv' || k === 'compra') toco.current = true; setF(x => ({ ...x, [k]: v })); };
+    useEffect(() => { if (soloPerfil) return; let viva = true; Avisos.consultar().then(t => { if (viva && t && !toco.current) { setF(x => ({ ...x, bcv: aTexto(t.bcv), compra: aTexto(t.compra || leerNum(x.compra, true)) })); setTraida(true); } }); return () => { viva = false; }; }, []);
     const bcv = leerNum(f.bcv, true), compra = leerNum(f.compra, true), ir = k => { setN(k); scrollTo(0, 0); };
     const aplicar = d => {
-      const h = hoyReal(); d.tasas = { bcv, compra, fecha: h }; d.hist[h] = { bcv, compra };
+      const h = hoyReal(); d.tasas = { bcv, compra, fecha: h, manual: toco.current ? h : '' }; d.hist[h] = { bcv, compra };
       d.plantillas.forEach(p => { p.usd = leerNum(f.cob[p.id]); p.activa = p.usd > 0; });
-      d.cfg.ahorroPct = +f.ah; d.cfg.bienvenida = true;
+      d.cfg.ahorroPct = +f.ah; d.cfg.bienvenida = true; const p = limpiarPerfil(pf.f); if (p.nombre) d.perfil = p;
       if (f.meta.trim() && leerNum(f.monto) > 0) d.metas.push({ id: M.id(), nombre: f.meta.trim(), monto: leerNum(f.monto), base: 0, fecha: f.fecha, prio: 1 });
       return d;
     };
-    const total = M.suma(S.plantillas, p => leerNum(f.cob[p.id])), R = n === 3 && bcv > 0 && compra > 0 ? M.resumen(aplicar(JSON.parse(JSON.stringify(S))), M.perDe(hoy), hoy) : null;
+    const total = M.suma(S.plantillas, p => leerNum(f.cob[p.id])), R = n === 4 && bcv > 0 && compra > 0 ? M.resumen(aplicar(JSON.parse(JSON.stringify(S))), M.perDe(hoy), hoy) : null;
+    const conInstalar = hospedada && !esApp() && (esMovil || window.ofertaInstalar);
     if (!n) return html`<div className="flex min-h-screen flex-col bg-verde text-white"><div className="arriba-seguro mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pb-10">
       <div className="flex flex-1 flex-col items-center justify-center py-8"><div className="origin-center scale-[1.35] py-10"><${Semaforo} e="verde"/></div></div>
       <h1 className="text-[46px] font-bold leading-none tracking-tight">Luz Verde</h1><p className="pt-1 text-[19px] opacity-90">Tu guardián financiero</p>
       <p className="pb-7 pt-5 text-[19px] leading-snug">Sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.</p>
-      <button type="button" id="bv-empezar" onClick=${() => ir(1)} className="min-h-[56px] w-full rounded-2xl bg-white text-[19px] font-semibold text-[#0b6e49] active:opacity-80">Empezar</button>
-      <button type="button" onClick=${() => arch.current.click()} className="mt-2 min-h-[48px] w-full text-[17px] font-semibold active:opacity-70">Ya tengo un respaldo</button><input ref=${arch} id="bv-archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
-      <p className="pt-3 text-center text-[14px] opacity-90">Sin registro. Tus datos se quedan en tu teléfono.</p></div></div>`;
-    const puede = n !== 1 || (bcv > 0 && compra > 0);
-    return html`<form className="arriba-seguro mx-auto flex min-h-screen max-w-[480px] flex-col px-4" onSubmit=${e => { e.preventDefault(); if (!puede) return; if (n < 3) ir(n + 1); else cambiar(aplicar); }}>
-      <div className="flex items-center gap-3 py-2"><button type="button" aria-label="Volver" onClick=${() => ir(n - 1)} className="-ml-2 grid h-[44px] w-[44px] place-items-center text-azultxt"><${Icono} n="ChevronLeft" t=${26}/></button><div className="flex flex-1 gap-1.5" role="img" aria-label=${`Paso ${n} de 3`}>${[1, 2, 3].map(k => html`<i key=${k} className=${`h-1.5 flex-1 rounded-full ${k <= n ? 'bg-verde' : 'bg-gris'}`}></i>`)}</div><span className="w-[34px]"></span></div>
-      ${n === 1 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿A cuánto está el dólar hoy?</h1><p className="leading-snug text-suave">Las cambias cuando quieras en la barra de arriba. Las que ves son de referencia: revísalas.</p>
+      ${conInstalar && html`<button type="button" id="bv-instalar" onClick=${instalar} className="mb-3 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-white text-[19px] font-semibold text-[#0b6e49] active:opacity-80"><${Icono} n="Download" t=${22}/>Instalar en mi teléfono</button>`}
+      <button type="button" id="bv-empezar" onClick=${() => ir(1)} className=${'min-h-[56px] w-full rounded-2xl text-[19px] font-semibold active:opacity-80 ' + (conInstalar ? 'border-2 border-white/70' : 'bg-white text-[#0b6e49]')}>${conInstalar ? 'Empezar sin instalar' : 'Empezar'}</button>
+      <button type="button" onClick=${() => { salida(); arch.current.click(); }} className="mt-2 min-h-[48px] w-full text-[17px] font-semibold active:opacity-70">Ya tengo un respaldo</button><input ref=${arch} id="bv-archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
+      <p className="pt-3 text-center text-[14px] opacity-90">Gratis. Tus datos se quedan en tu teléfono.</p></div></div>`;
+    const puede = n !== 2 || (bcv > 0 && compra > 0);
+    const seguir = () => {
+      if (n === 1) { const d = pf.listo(); if (!d) return; if (soloPerfil) { cambiar(x => { x.perfil = d; }, `Listo, ${d.nombre}`); scrollTo(0, 0); return; } }
+      if (n < 4) { ir(n + 1); return; }
+      cambiar(aplicar); scrollTo(0, 0); if (Cerrojo.puede() && !Cerrojo.activo()) abrir('clave', { primera: true });
+    };
+    return html`<form className="arriba-seguro mx-auto flex min-h-screen max-w-[480px] flex-col px-4" noValidate onSubmit=${e => { e.preventDefault(); if (puede) seguir(); }}>
+      ${!soloPerfil && html`<div className="flex items-center gap-3 py-2"><button type="button" aria-label="Volver" onClick=${() => ir(n - 1)} className="-ml-2 grid h-[44px] w-[44px] place-items-center text-azultxt"><${Icono} n="ChevronLeft" t=${26}/></button><div className="flex flex-1 gap-1.5" role="img" aria-label=${`Paso ${n} de 4`}>${[1, 2, 3, 4].map(k => html`<i key=${k} className=${`h-1.5 flex-1 rounded-full ${k <= n ? 'bg-verde' : 'bg-gris'}`}></i>`)}</div><span className="w-[34px]"></span></div>`}
+      ${n === 1 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">${soloPerfil ? 'Ahora, cuéntame de ti' : 'Cuéntame de ti'}</h1><p className="leading-snug text-suave">Se guarda solo en este teléfono. No crea una cuenta ni se envía a nadie.</p><${CamposPerfil} ...${pf}/></div>`}
+      ${n === 2 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿A cuánto está el dólar hoy?</h1><p className="leading-snug text-suave">${traida ? 'Son las más recientes según DolarApi, y se actualizan solas. Cámbialas si tú manejas otras.' : 'Las que ves son de referencia: revísalas. Las cambias cuando quieras en la barra de arriba.'}</p>
         <${Campo} t="Tasa BCV" id="bv-bcv" nota="Con esta se calculan tus ingresos, gastos y Cashea."><${Monto} id="bv-bcv" pre="Bs." grande v=${f.bcv} on=${on('bcv')}/><//>
         <${Campo} t="Tasa a la que compras divisas" id="bv-compra" nota=${bcv > 0 && compra > 0 ? `Brecha de ${pct(compra / bcv - 1)} frente al BCV.` : null}><${Monto} id="bv-compra" pre="Bs." grande v=${f.compra} on=${on('compra')}/><//></div>`}
-      ${n === 2 && html`<div className="space-y-4 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto cobras?</h1><p className="leading-snug text-suave">En dólares a tasa BCV. Deja vacío lo que no recibas; los nombres y los días se cambian luego en Ingresos.</p>
+      ${n === 3 && html`<div className="space-y-4 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto cobras?</h1><p className="leading-snug text-suave">En dólares a tasa BCV. Deja vacío lo que no recibas; los nombres y los días se cambian luego en Ingresos.</p>
         ${S.plantillas.map(p => html`<${Campo} key=${p.id} t=${`${p.nombre} (día ${p.dia})`} id=${'bv-' + p.id}><${Monto} id=${'bv-' + p.id} suf="BCV" v=${f.cob[p.id]} on=${v => setF(x => ({ ...x, cob: { ...x.cob, [p.id]: v } }))}/><//>`)}
         <div className="flex items-baseline justify-between px-1 pt-1"><span className="text-suave">Total al mes</span><span className="text-right"><strong className="cifra text-[22px]">${usd(total)}</strong><span className="cifra block text-[15px] text-suave">${bs(total * bcv)}</span></span></div></div>`}
-      ${n === 3 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto quieres ahorrar?</h1>
+      ${n === 4 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto quieres ahorrar?</h1>
         <div><label htmlFor="bv-ah" className="flex items-baseline justify-between"><span className="text-suave">De cada quincena</span><span className="cifra text-[28px] font-bold">${fmt(+f.ah, 0)} %</span></label><input id="bv-ah" type="range" min="0" max="70" step="1" value=${f.ah} onChange=${e => on('ah')(e.target.value)} className="h-[44px] w-full accent-[var(--azul)]"/></div>
         <div className="space-y-3"><${Campo} t="¿Para qué ahorras? (opcional)" id="bv-meta"><${Texto} id="bv-meta" v=${f.meta} on=${on('meta')} placeholder="Ej. Fondo de emergencia"/><//>
         <div className="grid grid-cols-2 gap-3"><${Campo} t="Monto en $ reales" id="bv-monto"><${Monto} id="bv-monto" v=${f.monto} on=${on('monto')}/><//><${Campo} t="Para cuándo" id="bv-fecha"><${Fecha} id="bv-fecha" v=${f.fecha} on=${on('fecha')}/><//></div></div>
         ${R && R.ing.total > 0 && html`<div className="rounded-[20px] bg-verde p-4 text-white" data-prueba="bv-tope"><p className="leading-snug">En la ${perNom(R.per).toLowerCase()} tendrías luz verde para gastar</p><p className="cifra pt-1 text-[38px] font-bold leading-none">${usd(R.tope)}</p><p className="cifra pt-1.5 opacity-90">${bs(R.tope * bcv)}, con ${usd(R.ahorro)} apartados</p></div>`}</div>`}
-      <div className="mt-auto pb-8 pt-8"><button type="submit" id="bv-sigue" disabled=${!puede} className="min-h-[56px] w-full rounded-2xl bg-azul text-[19px] font-semibold text-sobreazul active:opacity-80 disabled:opacity-40">${n < 3 ? 'Continuar' : 'Ver mi semáforo'}</button></div>
+      <div className="mt-auto pb-8 pt-8"><button type="submit" id="bv-sigue" disabled=${!puede} className="min-h-[56px] w-full rounded-2xl bg-azul text-[19px] font-semibold text-sobreazul active:opacity-80 disabled:opacity-40">${soloPerfil ? 'Guardar' : n < 4 ? 'Continuar' : 'Ver mi semáforo'}</button>${soloPerfil && html`<button type="button" id="bv-luego" onClick=${() => cambiar(d => { d.cfg.perfilLuego = true; })} className="mt-2 min-h-[48px] w-full text-[17px] font-semibold text-azultxt active:opacity-60">Ahora no</button>`}</div>
     </form>`;
   };
 
   /* ============ APP ============ */
   const TABS = [['inicio', 'Guardián', 'ShieldCheck', Inicio], ['ingresos', 'Ingresos', 'Landmark', Ingresos], ['gastos', 'Gastos', 'ShoppingCart', Gastos], ['metas', 'Metas', 'Target', Metas], ['ajustes', 'Ajustes', 'Settings', Ajustes]];
-  const App = () => {
-    const [S, setS] = useState(cargar), [tab, setTab] = useState('inicio'), [sub, ponSub] = useState({ gastos: 'gastos', metas: 'metas' }), [hoja, setHoja] = useState(null), [toast, setToast] = useState(null), [real, setReal] = useState(hoyReal), vivo = useRef(S), reloj = useRef(0);
+  const App = ({ ini, bloquear }) => {
+    const [S, setS] = useState(ini), [tab, setTab] = useState('inicio'), [sub, ponSub] = useState({ gastos: 'gastos', metas: 'metas' }), [hoja, setHoja] = useState(null), [toast, setToast] = useState(null), [real, setReal] = useState(hoyReal), vivo = useRef(S), reloj = useRef(0), montada = useRef(true), consulta = useRef(0), [, repinta] = useState(0);
     const hoy = real < S.cfg.inicio ? S.cfg.inicio : real, [perSel, setPer] = useState(null), per = perSel || M.perDe(hoy);
     const minPer = useMemo(() => [M.perDe(S.cfg.inicio), ...S.gastos.map(g => M.perDe(g.fecha)), ...S.ingresos.map(i => i.per), ...S.compras.map(c => M.perDe(c.fecha))].sort()[0], [S]);
     const aviso = useCallback((t, deshacer) => { clearTimeout(reloj.current); setToast({ t, deshacer }); reloj.current = setTimeout(() => setToast(null), deshacer ? 6000 : 3500); }, []);
     const poner = S2 => { vivo.current = S2; guardar(S2); setS(S2); };
     const cambiar = useCallback((fn, msg) => { const ant = vivo.current, d = JSON.parse(JSON.stringify(ant)); fn(d); poner(d); if (msg) aviso(msg, () => { poner(ant); setToast(null); }); }, []);
-    const reemplazar = (n, msg) => { const ant = vivo.current; try { localStorage.setItem(CLAVE_ANT, JSON.stringify(ant)); } catch (e) { /* sin espacio */ } setPer(null); poner(n); aviso(msg, () => { poner(ant); setToast(null); }); };
-    const ponerTasa = o => cambiar(d => { const f = hoyReal(); Object.assign(d.tasas, o, { fecha: f }); d.hist[f] = { bcv: d.tasas.bcv, compra: d.tasas.compra }; });
+    const reemplazar = (n, msg) => { const ant = vivo.current; if (!Cerrojo.activo()) try { localStorage.setItem(CLAVE_ANT, JSON.stringify(ant)); } catch (e) { /* sin espacio */ } setPer(null); poner(n); aviso(msg, () => { poner(ant); setToast(null); }); };
+    const ponerTasa = o => cambiar(d => { const f = hoyReal(); Object.assign(d.tasas, o, { fecha: f, manual: f }); d.hist[f] = { bcv: d.tasas.bcv, compra: d.tasas.compra }; });
     /* flushSync + focus dentro del toque: es lo que hace que iOS abra el teclado solo */
     const abrir = (k, o) => { ReactDOM.flushSync(() => setHoja({ k, o, n: Date.now() })); const el = document.querySelector('[role=dialog] [data-foco]'); if (el && !(o && o.id)) el.focus({ preventScroll: true }); };
-    const leerRespaldo = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (!x || !Array.isArray(x.gastos) || !x.tasas) throw 0; const n = M.normalizar(x); n.cfg.bienvenida = true; abrir('importar', { S: n, nombre: f.name }); } catch (x) { aviso('Ese archivo no es un respaldo de Luz Verde'); } };
+    const leerRespaldo = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (!x || !Array.isArray(x.gastos) || !x.tasas) throw 0; const n = M.normalizar(x); n.cfg.bienvenida = true; if (!n.perfil.nombre) n.perfil = vivo.current.perfil; abrir('importar', { S: n, nombre: f.name }); } catch (x) { aviso('Ese archivo no es un respaldo de Luz Verde'); } };
+    /* Primero se comprueba que lo cifrado se puede volver a leer; solo entonces se reemplaza lo guardado. */
+    const activarClave = async clave => {
+      const p = await Cerrojo.preparar(clave), S0 = vivo.current, t = await Cerrojo.cifrar(S0, p.dek);
+      if (JSON.stringify(await Cerrojo.leer(t, p.dek)) !== JSON.stringify(S0)) throw new Error('verificación');
+      turno++; Cerrojo.adoptar(p); localStorage.setItem(CLAVE, t); [CLAVE_VIEJA, CLAVE_ANT].forEach(k => localStorage.removeItem(k));
+      if (vivo.current !== S0) guardar(vivo.current);
+    };
+    const quitarClave = () => { turno++; localStorage.setItem(CLAVE, JSON.stringify(vivo.current)); Cerrojo.olvidar(); };
+
+    /* Consulta las tasas, las aplica si ya valen hoy y crea los avisos que toquen */
+    const revisar = useCallback(async () => {
+      if (!vivo.current.cfg.bienvenida) return; const h = hoyReal(); let t = null;
+      if (vivo.current.cfg.tasaAuto && Date.now() - consulta.current > 18e5) { consulta.current = Date.now(); t = await Avisos.consultar(); if (!t) consulta.current = 0; }
+      if (!montada.current) return;
+      const S = vivo.current, T = S.tasas, lejos = T.fecha ? M.dias(T.fecha, h) : 99; if (t && !Avisos.creible(T.fecha ? T.bcv : 0, t.bcv, lejos)) t = null;
+      const nuevos = Avisos.generar({ hoy: h, prefs: S.avisos, ...M.agenda(S, h, 5), tasa: t && T.fecha ? { antes: T.bcv, ahora: t.bcv, vale: t.vale } : null, nombre: S.perfil.nombre, nacimiento: S.perfil.nacimiento }).filter(a => !S.avisos.lista.some(x => x.clave === a.clave));
+      const vale = t && T.manual !== h && (t.vale <= h || lejos > 3), bcv = vale ? t.bcv : T.bcv, compra = t && T.manual !== h && t.compra ? t.compra : T.compra;
+      if (nuevos.length || bcv !== T.bcv || compra !== T.compra || (vale && T.fecha !== h)) cambiar(d => {
+        d.avisos.lista = [...nuevos.map(a => ({ ...a, leido: false })), ...d.avisos.lista].slice(0, 40);
+        d.tasas.bcv = bcv; d.tasas.compra = compra; if (vale) { d.tasas.fecha = h; d.hist[h] = { bcv, compra }; }
+      });
+      if (nuevos.length) { const a = await leerAgenda(); await notificar(nuevos.filter(x => !(a && a.enviados.includes(x.clave)))); }
+    }, []);
+    const pedirAvisos = async () => {
+      if (permisoAvisos() === 'no') { instalar(); return; }
+      salida(); const r = await Notification.requestPermission(); repinta(n => n + 1);
+      if (r === 'granted') { revisionDiaria(); aviso('Notificaciones activadas'); notificar([{ clave: 'prueba', titulo: 'Notificaciones activadas', texto: 'Te avisaré de tus cobros, de la tasa y con algún consejo.' }]); }
+      else if (r === 'denied') aviso('Quedaron bloqueadas: cámbialo en los ajustes del teléfono');
+    };
+    const instalar = async () => {
+      const o = window.ofertaInstalar; if (!o) { abrir('instalar', {}); return; }
+      window.ofertaInstalar = null; salida(); try { await o.prompt(); const r = await o.userChoice; if (r.outcome === 'accepted') aviso('Instalando: búscala en tu pantalla de inicio'); } catch (e) { abrir('instalar', {}); } repinta(n => n + 1);
+    };
     const cerrar = useCallback(() => setHoja(null), []), setSub = (t, v) => ponSub(s => ({ ...s, [t]: v })), irA = (t, s) => { setTab(t); if (s) setSub(t, s); scrollTo(0, 0); };
     useEffect(() => {
-      const v = () => { if (!document.hidden) setReal(hoyReal()); }, st = e => { if (e.key === CLAVE && e.newValue) try { const n = M.normalizar(JSON.parse(e.newValue)); vivo.current = n; setS(n); } catch (x) { /* ignorar */ } };
+      const v = () => { if (!document.hidden) setReal(hoyReal()); }, st = e => { if (e.key === Cerrojo.K && !Cerrojo.vigente()) location.reload(); else if (e.key === CLAVE && e.newValue) Cerrojo.leer(e.newValue).then(x => { if (!montada.current) return; const n = M.normalizar(x); vivo.current = n; setS(n); }).catch(() => {}); };
       const vv = window.visualViewport, kb = () => { const h = vv ? vv.height : innerHeight; document.documentElement.style.setProperty('--alto', h + 'px'); document.documentElement.style.setProperty('--teclado', Math.max(0, vv ? innerHeight - vv.height - vv.offsetTop : 0) + 'px'); };
       document.addEventListener('visibilitychange', v); addEventListener('storage', st); const iv = setInterval(v, 60000); kb(); if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
       return () => { document.removeEventListener('visibilitychange', v); removeEventListener('storage', st); clearInterval(iv); if (vv) { vv.removeEventListener('resize', kb); vv.removeEventListener('scroll', kb); } };
     }, []);
+    useEffect(() => {
+      montada.current = true; const v = () => { if (!document.hidden) revisar(); }, ins = () => repinta(n => n + 1), ya = () => { ins(); aviso('Luz Verde ya está con tus apps'); };
+      document.addEventListener('visibilitychange', v); addEventListener('instalable', ins); addEventListener('instalada', ya); if (permisoAvisos() === 'granted') revisionDiaria();
+      return () => { montada.current = false; document.removeEventListener('visibilitychange', v); removeEventListener('instalable', ins); removeEventListener('instalada', ya); clearTimeout(reloj.current); };
+    }, []);
+    useEffect(() => { revisar(); }, [real, S.cfg.bienvenida, S.cfg.tasaAuto]);
+    useEffect(() => { const t = setTimeout(() => { if (S.cfg.bienvenida) guardarAgenda(S); }, 400); return () => clearTimeout(t); }, [S]);
+    const sinLeer = S.avisos.lista.filter(a => !a.leido).length;
+    useEffect(() => { try { if (navigator.setAppBadge && esApp()) (sinLeer ? navigator.setAppBadge(sinLeer) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* opcional */ } }, [sinLeer]);
     const R = useMemo(() => M.resumen(S, per, hoy), [S, per, hoy]), E = useMemo(() => M.estimar(S, hoy), [S, hoy]);
     const fechaDef = per === M.perDe(hoy) ? hoy : M.rango(per)[0], Vista = TABS.find(t => t[0] === tab)[3], H = hoja && HOJAS[hoja.k];
     const faltaResp = (S.gastos.length + S.ingresos.length > 5) && (!S.cfg.respaldo || M.dias(S.cfg.respaldo, real) > 14);
-    return html`<${Ctx.Provider} value=${{ S, R, E, per, setPer, minPer, hoy, real, fechaDef, cambiar, reemplazar, ponerTasa, abrir, cerrar, aviso, irA, sub, setSub, leerRespaldo }}>
-      ${!S.cfg.bienvenida ? html`<${Bienvenida}/>` : html`<${Cabecera}/><main className="bajo-seguro min-h-[70vh]"><${Vista}/></main>
+    return html`<${Ctx.Provider} value=${{ S, R, E, per, setPer, minPer, hoy, real, fechaDef, cambiar, reemplazar, ponerTasa, abrir, cerrar, aviso, irA, sub, setSub, leerRespaldo, activarClave, quitarClave, pedirAvisos, instalar, bloquear }}>
+      ${!S.cfg.bienvenida ? html`<${Bienvenida} key="todo"/>` : !S.perfil.nombre && !S.cfg.perfilLuego ? html`<${Bienvenida} key="perfil" soloPerfil/>` : html`<${Cabecera}/><main className="bajo-seguro min-h-[70vh]"><${Vista}/></main>
       <nav aria-label="Principal" className="barra-tabs fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-tarjeta"><div className="mx-auto grid max-w-[480px] grid-cols-5">${TABS.map(([k, t, i]) => html`<button key=${k} type="button" id=${'tab-' + k} aria-current=${tab === k ? 'page' : undefined} onClick=${() => irA(k)} className=${`relative flex h-[56px] flex-col items-center justify-center gap-0.5 active:opacity-60 ${tab === k ? 'text-azultxt' : 'text-suave'}`}><${Icono} n=${i} t=${25} g=${tab === k ? 2.4 : 1.9}/><span className="text-[12px] font-medium leading-none">${t}</span>${k === 'ajustes' && faltaResp && html`<i className="absolute right-[26%] top-1.5 h-2.5 w-2.5 rounded-full bg-rojo" title="Toca hacer un respaldo"></i>`}</button>`)}</div></nav>`}
       ${H && html`<${H} key=${hoja.k + hoja.n} o=${hoja.o || {}}/>`}
       ${toast && html`<div role="status" className="aviso pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-4"><div className="pointer-events-auto flex min-h-[52px] w-full max-w-[448px] items-center justify-between gap-3 rounded-2xl border border-linea bg-tarjeta px-4 py-2 text-tinta shadow-xl"><span className="leading-snug">${toast.t}</span>${toast.deshacer && html`<button type="button" onClick=${toast.deshacer} className="min-h-[44px] shrink-0 font-semibold text-azultxt">Deshacer</button>`}</div></div>`}
     <//>`;
+  };
+  /* Decide entre la app y la pantalla de bloqueo. Al bloquear, los datos y la llave salen de la memoria. */
+  const Raiz = () => {
+    const [ini, setIni] = useState(() => (Cerrojo.activo() ? null : cargar())), [n, setN] = useState(0);
+    const bloquear = () => { if (!Cerrojo.abierto()) return; ReactDOM.flushSync(() => setIni(null)); Cerrojo.cerrar(); ultimo = null; scrollTo(0, 0); };
+    const alAbrir = async () => { const t = localStorage.getItem(CLAVE), S = t ? M.normalizar(await Cerrojo.leer(t)) : nuevo(); ultimo = S; setN(k => k + 1); setIni(S); };
+    const borrar = () => { turno++; Cerrojo.olvidar(); [CLAVE, CLAVE_ANT, CLAVE_VIEJA].forEach(k => localStorage.removeItem(k)); try { caches.delete('luzverde-datos'); } catch (e) { /* opcional */ } location.reload(); };
+    useEffect(() => {
+      const telon = document.getElementById('telon'); let desde = 0;
+      const v = () => {
+        if (document.hidden) { if (Cerrojo.abierto()) { desde = Date.now(); telon.hidden = false; } return; }
+        if (Cerrojo.abierto() && desde && Date.now() - desde >= Cerrojo.tras() * 1000 && Date.now() > permisoSalida) bloquear();
+        desde = 0; permisoSalida = 0; telon.hidden = true;
+      };
+      document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);
+    }, []);
+    return ini ? html`<${App} key=${n} ini=${ini} bloquear=${bloquear}/>` : html`<${Cerrada} alAbrir=${alAbrir} borrar=${borrar}/>`;
   };
   /* Si algo falla al dibujar, los datos siguen guardados y se pueden rescatar. */
   class Red extends React.Component {
@@ -906,10 +1380,10 @@ function iniciarApp() {
     static getDerivedStateFromError(e) { return { e }; }
     render() {
       if (!this.state.e) return this.props.children;
-      return html`<div className="mx-auto max-w-[480px] space-y-4 p-6 pt-20"><h1 className="text-[26px] font-bold">Algo falló en la pantalla</h1><p className="leading-snug text-suave">Tus datos siguen guardados. Copia el respaldo por seguridad y vuelve a abrir la app.</p><${Boton} c="w-full" onClick=${() => { try { copiar(localStorage.getItem(CLAVE) || ''); } catch (e) { /* sin acceso */ } }}>Copiar respaldo<//><${Boton} tipo="suave" c="w-full" onClick=${() => location.reload()}>Volver a abrir<//></div>`;
+      return html`<div className="mx-auto max-w-[480px] space-y-4 p-6 pt-20"><h1 className="text-[26px] font-bold">Algo falló en la pantalla</h1><p className="leading-snug text-suave">Tus datos siguen guardados. Copia el respaldo por seguridad y vuelve a abrir la app.</p><${Boton} c="w-full" onClick=${() => { try { copiar(ultimo ? JSON.stringify(ultimo) : localStorage.getItem(CLAVE) || ''); } catch (e) { /* sin acceso */ } }}>Copiar respaldo<//><${Boton} tipo="suave" c="w-full" onClick=${() => location.reload()}>Volver a abrir<//></div>`;
     }
   }
-  ReactDOM.createRoot(document.getElementById('raiz')).render(html`<${Red}><${App}/><//>`);
+  ReactDOM.createRoot(document.getElementById('raiz')).render(html`<${Red}><${Raiz}/><//>`);
 }
 </script>
 
