@@ -1,6 +1,6 @@
 /* Luz Verde sin internet: guarda la app y sus librerías en el teléfono.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro y de cuotas. */
-const CACHE = 'luz-verde-4b34480a', DATOS = 'luzverde-datos';
+const CACHE = 'luz-verde-9e79bedf', DATOS = 'luzverde-datos';
 const C = 'https://cdnjs.cloudflare.com/ajax/libs/', J = 'https://cdn.jsdelivr.net/npm/';
 const PROPIOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 const LIBS = [
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
   })());
 });
 
-/* ---------- avisos con la app cerrada (Android con la app instalada; iPhone no lo permite) ---------- */
+/* ---------- avisos con la app cerrada: los despierta el servidor de avisos o, sin él, la revisión diaria de Android ---------- */
 /* ============================================================
    AVISOS: qué notificar y cuándo. Funciones puras, sin interfaz.
    El mismo código corre en la página y en el service worker (sw.js).
@@ -118,6 +118,13 @@ const Avisos = (() => {
     return a;
   };
 
+  /* Qué días habrá algo que avisar: '0100…' desde hoy. Es lo único que recibe el servidor; los motivos se quedan aquí. */
+  const calendario = (d, n = 62) => {
+    const v = new Set(d.vistos), de = num(d.hoy); let s = '';
+    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
+    return s;
+  };
+
   /* Tasas públicas de DolarApi: la consulta no lleva ningún dato de la persona. */
   const URL_TASAS = 'https://ve.dolarapi.com/v1/dolares';
   const leerTasas = j => {
@@ -133,22 +140,38 @@ const Avisos = (() => {
   /* Un salto enorme de un día a otro suele ser un error de la fuente. */
   const creible = (antes, ahora, diasPasados) => !(antes > 0) || diasPasados > 30 || (ahora / antes > 0.7 && ahora / antes < 1.5);
 
-  return { generar, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
+  return { generar, calendario, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
 })();
 
 const AGENDA = new URL('agenda.json', self.registration.scope).href;
 const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const revisar = async () => {
-  const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return;
-  const d = await g.json(), hoy = hoyLocal(), hora = new Date().getHours(), t = d.auto === false ? null : await Avisos.consultar();
-  const tasa = t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
+const mostrar = a => self.registration.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es', silent: new Date().getHours() < 7 || new Date().getHours() > 20 });
+/* m: mensaje del servidor, si lo hay; trae la tasa ya consultada. Devuelve cuántos avisos mostró. */
+const revisar = async m => {
+  const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return 0;
+  const d = await g.json(), hoy = hoyLocal(), t = m || d.auto === false ? null : await Avisos.consultar();
+  const tasa = m ? m.tasa : t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
   const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
-  for (const a of nuevos) await self.registration.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es', silent: hora < 7 || hora > 20 });
+  for (const a of nuevos) await mostrar(a);
   if (tasa) d.tasa = { bcv: tasa.ahora, fecha: hoy };
   d.enviados = [...nuevos.map(a => a.clave), ...d.enviados].slice(0, 80);
   await c.put(AGENDA, new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
+  return nuevos.length;
 };
 self.addEventListener('periodicsync', e => { if (e.tag === 'luzverde-diario') e.waitUntil(revisar()); });
+/* El texto se arma aquí, con la agenda del teléfono. Siempre se muestra algo: iPhone retira el permiso si un aviso llega y no se ve. */
+const FIJOS = {
+  hola: { clave: 'prueba', titulo: 'Avisos activados', texto: 'Te llegarán aunque la app esté cerrada.' },
+  prueba: { clave: 'prueba', titulo: 'Funciona con la app cerrada', texto: 'Así te avisará Luz Verde de tus cobros y de la tasa.' },
+  nada: { clave: 'dia', titulo: 'Tu tope de hoy', texto: 'Abre Luz Verde y mira cuánto puedes gastar hoy.' },
+};
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let m = {}, n = 0; try { m = e.data.json() || {}; } catch (x) { /* sin contenido */ }
+  if (m.t === 'hola' || m.t === 'prueba') return mostrar(FIJOS[m.t]);
+  try { n = await revisar({ tasa: m.tasa || null }); } catch (x) { /* se muestra el aviso fijo */ }
+  if (n) return; let a = FIJOS.nada; try { if (m.tasa) a = Avisos.generar({ hoy: hoyLocal(), prefs: { cobro: false, consejo: false }, tasa: m.tasa })[0] || a; } catch (x) { /* el fijo */ }
+  return mostrar(a);
+})()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => { for (const v of await self.clients.matchAll({ type: 'window' })) if (v.url.startsWith(self.registration.scope)) return v.focus(); return self.clients.openWindow('./'); })());

@@ -23,13 +23,14 @@ Después de abrirla una vez, funciona sin internet.
 
 ## Privacidad
 
-No hay cuentas ni servidor. Los datos de cada persona, incluidos nombre, teléfono y correo, se guardan solo en su teléfono. Lo único que la app consulta son las tasas públicas de [DolarApi](https://dolarapi.com).
+No hay cuentas. Los datos de cada persona, incluidos nombre, teléfono, correo y montos, se guardan solo en su teléfono. La app consulta las tasas públicas de [DolarApi](https://dolarapi.com).
+
+Si alguien activa los avisos con la app cerrada, un servidor guarda la dirección de avisos de su teléfono, qué días avisarle y si quiere los cambios de la tasa. No recibe el nombre, los montos ni el motivo de cada aviso, y lo borra al desactivarlos o tras 75 días sin abrir la app.
 
 Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con la contraseña (PBKDF2) y, si se activa, con la biometría del teléfono (WebAuthn). La app nunca recibe el rostro ni la huella. Los respaldos JSON no van cifrados.
 
 ## Avisos
 
-- **Android, con la app instalada:** la app revisa sola cerca de una vez al día.
-- **iPhone:** los avisos salen al abrir la app.
+Llegan aunque la app esté cerrada: cerca de las 8:00 a. m., y los cambios de la tasa también cerca de las 7:30 p. m. (hora de Venezuela). En iPhone hace falta iOS 16.4 o posterior y tener la app en la pantalla de inicio.
 
 Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea, del BCV y de DolarApi.

@@ -28,7 +28,7 @@ if (window.isSecureContext && /^http/.test(location.protocol) && window.self ===
   document.getElementById('icono-ios').href = 'icono-180.png';
   /* La página solo puede conectarse a su propia web y a la fuente de las tasas: tus datos no tienen a dónde salir. */
   const csp = document.createElement('meta'); csp.httpEquiv = 'Content-Security-Policy';
-  csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://ve.dolarapi.com; object-src 'none'; base-uri 'none'; form-action 'none'";
+  csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://ve.dolarapi.com https://luz-verde-avisos.luzverde-app.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'";
   document.head.append(csp);
   const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.append(m);
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -151,7 +151,7 @@ const Motor = (() => {
     v: 1,
     cfg: { inicio: '2027-01-01', ahorroModo: 'pct', ahorroPct: 30, ahorroQ1: 0, ahorroQ2: 0, casheaPct: 40, respaldo: '', presupuestoListo: false, bienvenida: false, perfilLuego: false, tasaAuto: true },
     perfil: { nombre: '', apellido: '', nacimiento: '', telefono: '', correo: '' },
-    avisos: { cobro: true, tasa: true, consejo: true, lista: [] },
+    avisos: { cobro: true, tasa: true, consejo: true, cerrada: null, lista: [] },
     tasas: { bcv: 949.22, compra: 1100, fecha: '', manual: '' },
     hist: {},
     plantillas: [
@@ -190,7 +190,7 @@ const Motor = (() => {
         perfilLuego: !!c.perfilLuego, tasaAuto: c.tasaAuto !== false,
       },
       perfil: { nombre: txt(p.nombre).slice(0, 40), apellido: txt(p.apellido).slice(0, 40), nacimiento: f(p.nacimiento) || '', telefono: telefono(p.telefono), correo: correo(p.correo) },
-      avisos: { cobro: w.cobro !== false, tasa: w.tasa !== false, consejo: w.consejo !== false, lista: lista(w.lista, [], o => f(o.fecha) && o.clave && { clave: txt(o.clave), tipo: txt(o.tipo), titulo: txt(o.titulo), texto: typeof o.texto === 'string' ? o.texto.slice(0, 300) : '', fecha: o.fecha, leido: !!o.leido }).slice(0, 40) },
+      avisos: { cobro: w.cobro !== false, tasa: w.tasa !== false, consejo: w.consejo !== false, cerrada: typeof w.cerrada === 'boolean' ? w.cerrada : null, lista: lista(w.lista, [], o => f(o.fecha) && o.clave && { clave: txt(o.clave), tipo: txt(o.tipo), titulo: txt(o.titulo), texto: typeof o.texto === 'string' ? o.texto.slice(0, 300) : '', fecha: o.fecha, leido: !!o.leido }).slice(0, 40) },
       tasas: { bcv: pos(t.bcv) || b.tasas.bcv, compra: pos(t.compra) || b.tasas.compra, fecha: f(t.fecha) || '', manual: f(t.manual) || '' },
       hist: {},
       plantillas: lista(x.plantillas, b.plantillas, o => ({ id: txt(o.id) || id(), nombre: txt(o.nombre, 'Ingreso'), usd: pos(o.usd), dia: Math.min(31, Math.max(1, Math.round(pos(o.dia, 1)))), q: +o.q === 2 ? 2 : 1, activa: o.activa !== false, tipo: uno(o.tipo, ['Sueldo', 'Bono', 'Ticket', 'Extra'], 'Extra') })),
@@ -383,7 +383,7 @@ const Motor = (() => {
   };
 
   /* Cobros y cuotas pendientes alrededor de una fecha, solo nombre y día: es lo que usan los avisos. */
-  const agenda = (S, hoy, adelante = 45) => {
+  const agenda = (S, hoy, adelante = 62) => {
     const ini = perDe(S.cfg.inicio), pers = [];
     for (let p = perMas(perDe(hoy), -1); p <= perDe(masDias(hoy, adelante)); p = perMas(p, 1)) if (p >= ini) pers.push(p);
     return {
@@ -471,6 +471,13 @@ const Avisos = (() => {
     return a;
   };
 
+  /* Qué días habrá algo que avisar: '0100…' desde hoy. Es lo único que recibe el servidor; los motivos se quedan aquí. */
+  const calendario = (d, n = 62) => {
+    const v = new Set(d.vistos), de = num(d.hoy); let s = '';
+    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
+    return s;
+  };
+
   /* Tasas públicas de DolarApi: la consulta no lleva ningún dato de la persona. */
   const URL_TASAS = 'https://ve.dolarapi.com/v1/dolares';
   const leerTasas = j => {
@@ -486,7 +493,7 @@ const Avisos = (() => {
   /* Un salto enorme de un día a otro suele ser un error de la fuente. */
   const creible = (antes, ahora, diasPasados) => !(antes > 0) || diasPasados > 30 || (ahora / antes > 0.7 && ahora / antes < 1.5);
 
-  return { generar, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
+  return { generar, calendario, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
 })();
 </script>
 
@@ -655,7 +662,7 @@ function iniciarApp() {
   const registroSW = async () => { try { return (await navigator.serviceWorker.getRegistration()) || null; } catch (e) { return null; } };
   const notificar = async l => { if (permisoAvisos() !== 'granted' || !l.length) return false; const r = await registroSW(); if (!r) return false; let n = 0; for (const a of l.slice(0, 3)) try { await r.showNotification(a.titulo, { body: a.texto, tag: a.clave, icon: 'icono-192.png', lang: 'es' }); n++; } catch (e) { /* no permitido */ } return n > 0; };
   /* Android con la app instalada: revisa sola, más o menos una vez al día */
-  const revisionDiaria = async () => { try { const r = await registroSW(); if (!r || !r.periodicSync) return false; if ((await navigator.permissions.query({ name: 'periodic-background-sync' })).state !== 'granted') return false; await r.periodicSync.register('luzverde-diario', { minInterval: 432e5 }); return true; } catch (e) { return false; } };
+  const revisionDiaria = async no => { try { const r = await registroSW(); if (!r || !r.periodicSync) return false; if (no) { await r.periodicSync.unregister('luzverde-diario'); return false; } if ((await navigator.permissions.query({ name: 'periodic-background-sync' })).state !== 'granted') return false; await r.periodicSync.register('luzverde-diario', { minInterval: 432e5 }); return true; } catch (e) { return false; } };
   const AGENDA = () => new URL('agenda.json', location.href).href;
   const leerAgenda = async () => { try { const r = await (await caches.open('luzverde-datos')).match(AGENDA()); return r ? await r.json() : null; } catch (e) { return null; } };
   const guardarAgenda = async S => {
@@ -663,6 +670,40 @@ function iniciarApp() {
     const d = { prefs: { cobro: S.avisos.cobro, tasa: S.avisos.tasa, consejo: S.avisos.consejo }, auto: S.cfg.tasaAuto, ...M.agenda(S, h), tasa: { bcv: S.tasas.bcv, fecha: S.tasas.fecha }, enviados: [...new Set([...S.avisos.lista.map(x => x.clave), ...((a && a.enviados) || [])])].slice(0, 80) };
     try { await (await caches.open('luzverde-datos')).put(AGENDA(), new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } })); } catch (e) { /* opcional */ }
   };
+
+  /* ---- Avisos con la app cerrada ----
+     Un servidor despierta el teléfono en los días que tocan. Recibe la dirección de avisos del navegador, una fila de
+     ceros y unos (qué días) y si interesa la tasa. Nunca el nombre, los montos ni el motivo. */
+  const SERVIDOR = 'https://luz-verde-avisos.luzverde-app.workers.dev', K_PUSH = 'luzverde:push';
+  const conServidor = () => /^https?:/.test(SERVIDOR) && permisoAvisos() !== 'no' && 'PushManager' in window;
+  const pedir = async (ruta, cuerpo, mas) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(SERVIDOR + ruta, { method: cuerpo ? 'POST' : 'GET', headers: cuerpo ? { 'content-type': 'application/json' } : {}, body: cuerpo && JSON.stringify(cuerpo), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: c.signal, ...mas }); return { n: r.status, ...(await r.json().catch(() => ({}))) }; } catch (e) { return { n: 0 }; } finally { clearTimeout(t); } };
+  const b64url = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const puntoDe = s => ({ e: s.endpoint, k: b64url(s.getKey('p256dh')), a: b64url(s.getKey('auth')) });
+  const leerPush = () => { try { return JSON.parse(localStorage.getItem(K_PUSH)) || null; } catch (e) { return null; } };
+  const suscribir = async (r, clave) => r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(clave.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
+  const listoSW = () => Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(() => ok(null), 8000))]);
+  const darBajaPush = async () => { const g = leerPush(); try { localStorage.removeItem(K_PUSH); } catch (e) { /* nada */ } try { const r = await registroSW(), s = r && r.pushManager && (await r.pushManager.getSubscription()), e = (s && s.endpoint) || (g && g.e); if (e) await Promise.all([pedir('/baja', { punto: { e } }, { keepalive: true }), s && s.unsubscribe()]); } catch (x) { /* al no existir la dirección, el servidor la borra solo */ } };
+  /* Envía el calendario solo si cambió algo o si pasó una semana. Devuelve '' si todo está bien, o la razón. */
+  const altaPush = async S => {
+    const r = await listoSW(); if (!r) return 'sw'; let s = await r.pushManager.getSubscription();
+    if (!s) { const c = await pedir('/clave'); if (!c.clave) return 'red'; s = await suscribir(r, c.clave); }
+    const h = hoyReal(), g = leerPush(), dias = Avisos.calendario({ hoy: h, prefs: S.avisos, ...M.agenda(S, h), vistos: S.avisos.lista.map(a => a.clave) }), tasa = S.avisos.tasa;
+    if (g && g.e === s.endpoint && g.tasa === tasa && M.dias(g.desde, h) >= 0 && M.dias(g.desde, h) < 7 && dias.startsWith(g.dias.slice(M.dias(g.desde, h)))) return '';
+    let a = await pedir('/alta', { punto: puntoDe(s), desde: h, dias, tasa });
+    const actual = s.options && s.options.applicationServerKey;                         // si el servidor cambió de llave, hay que inscribirse de nuevo
+    if (a.n === 422 || (a.clave && actual && b64url(actual) !== a.clave)) { const c = await pedir('/clave'); if (!c.clave) return 'red'; await s.unsubscribe(); s = await suscribir(r, c.clave); a = await pedir('/alta', { punto: puntoDe(s), desde: h, dias, tasa }); }
+    if (a.n !== 200 && a.n !== 201) return a.error === 'cupo' ? 'cupo' : 'red';
+    localStorage.setItem(K_PUSH, JSON.stringify({ e: s.endpoint, desde: h, dias, tasa })); revisionDiaria(true); return '';
+  };
+  let enCurso = null, otraVez = null;
+  const sincronizar = S => {
+    if (enCurso) { otraVez = S; return enCurso; }
+    enCurso = (async () => { try { if (S.avisos.cerrada && permisoAvisos() === 'granted' && conServidor()) return await altaPush(S); if (leerPush() && conServidor()) { await darBajaPush(); if (permisoAvisos() === 'granted') revisionDiaria(); } return ''; } catch (e) { return e && e.name === 'NotAllowedError' ? 'permiso' : 'red'; } })();
+    enCurso.then(() => { enCurso = null; if (otraVez) { const x = otraVez; otraVez = null; sincronizar(x); } }); return enCurso;
+  };
+  const probarPush = async () => { try { const r = await registroSW(), s = r && (await r.pushManager.getSubscription()); return !!s && (await pedir('/prueba', { punto: puntoDe(s) })).n === 202; } catch (e) { return false; } };
+  const textoPush = m => ({ cupo: 'El servidor de avisos está lleno. Los verás al abrir la app.', permiso: 'El teléfono no permitió los avisos con la app cerrada.' }[m] || 'No pude conectar con el servidor de avisos. Lo intento otra vez cuando abras la app.');
+  const QUE_GUARDA = 'Para avisarte con la app cerrada, un servidor guarda qué días avisarte. Nunca tu nombre, tus montos ni el motivo.';
 
   const Ctx = createContext(null), useApp = () => useContext(Ctx);
 
@@ -779,7 +820,7 @@ function iniciarApp() {
   };
   const Preparar = () => {
     const { S, irA, abrir, cambiar, pedirAvisos, instalar } = useApp();
-    const pasos = [...(hospedada && esMovil ? [[esApp(), 'Instala la app en tu teléfono', 'Queda con su ícono, como las demás', instalar]] : []), [!!S.perfil.nombre, 'Completa tus datos', 'Nombre, nacimiento, teléfono y correo', () => abrir('perfil', {})], ...(Cerrojo.puede() ? [[Cerrojo.activo(), 'Protege la app', `Contraseña${esMovil ? ' y ' + BIO : ''}`, () => abrir('clave', {})]] : []), ...(permisoAvisos() !== 'no' ? [[permisoAvisos() !== 'default', 'Activa las notificaciones', 'Cobros, cambios de la tasa y consejos', pedirAvisos]] : []),
+    const pasos = [...(hospedada && esMovil ? [[esApp(), 'Instala la app en tu teléfono', 'Queda con su ícono, como las demás', instalar]] : []), [!!S.perfil.nombre, 'Completa tus datos', 'Nombre, nacimiento, teléfono y correo', () => abrir('perfil', {})], ...(Cerrojo.puede() ? [[Cerrojo.activo(), 'Protege la app', `Contraseña${esMovil ? ' y ' + BIO : ''}`, () => abrir('clave', {})]] : []), ...(permisoAvisos() !== 'no' ? [[permisoAvisos() === 'denied' || (permisoAvisos() === 'granted' && !(conServidor() && S.avisos.cerrada === null)), permisoAvisos() === 'granted' ? 'Recibe avisos con la app cerrada' : 'Activa las notificaciones', 'Cobros, cambios de la tasa y consejos', () => abrir('avisos', {})]] : []),
       [!!S.tasas.fecha, 'Confirma las tasas de hoy', 'Arriba, en la barra oscura', () => document.getElementById('tasa-bcv').focus()],
       [S.plantillas.some(p => p.activa && p.usd > 0) || S.ingresos.length > 0, 'Escribe cuánto cobras', 'Sin tus cobros no hay tope que calcular', () => irA('ingresos')],
       [S.cfg.presupuestoListo, 'Ajusta tu presupuesto', 'Los montos que ves son de arranque', () => { cambiar(d => { d.cfg.presupuestoListo = true; }); irA('gastos'); }],
@@ -989,7 +1030,7 @@ function iniciarApp() {
       ${hospedada && !esApp() && html`<${Boton} icono="Download" tipo="suave" c="mt-3 w-full !min-h-[56px]" onClick=${instalar}>Instalar en este equipo<//>`}
       <${Boton} icono="Share2" tipo="suave" c="mt-3 w-full" onClick=${() => abrir('compartir', { texto: 'Te comparto Luz Verde, una app gratis para saber cuánto puedes gastar cada quincena sin tocar tu ahorro. Funciona en iPhone y Android: ' + SITIO })}>Compartir la app con alguien<//>
       <${Boton} tipo="rojo" icono="Trash2" c="mt-3 w-full" onClick=${() => abrir('borrar', {})}>Borrar todos los datos<//>
-      <p className="px-1 pt-4 text-[14px] leading-snug text-suave">Tus datos se quedan en este teléfono: la app no los envía a ningún servidor, y quien la reciba empieza con la suya vacía. Lo único que consulta son las tasas públicas de DolarApi. Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea y del BCV.</p></div>`;
+      <p className="px-1 pt-4 text-[14px] leading-snug text-suave">Tus datos se quedan en este teléfono, y quien reciba la app empieza con la suya vacía. La app consulta las tasas públicas de DolarApi y, si activas los avisos con la app cerrada, un servidor guarda qué días avisarte, sin tu nombre, tus montos ni el motivo. Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea y del BCV.</p></div>`;
   };
 
   /* ============ HOJAS ============ */
@@ -1139,7 +1180,7 @@ function iniciarApp() {
     useEffect(() => { if (nuevos.size) cambiar(d => { d.avisos.lista.forEach(a => { a.leido = true; }); }); }, []);
     const cuando = f => { const n = M.dias(f, real); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : fechaC(f); };
     return html`<${Hoja} titulo="Avisos">
-      ${p === 'default' && html`<${Tarjeta} c="space-y-3"><p className="leading-snug">Recibe estos avisos también en la pantalla de tu teléfono.</p><${Boton} icono="BellRing" c="w-full" onClick=${pedirAvisos}>Activar notificaciones<//><//>`}
+      ${(p === 'default' || (p === 'granted' && conServidor() && S.avisos.cerrada === null)) && html`<${Tarjeta} c="space-y-3"><p className="leading-snug">${conServidor() ? 'Recibe estos avisos en la pantalla de tu teléfono, aunque la app esté cerrada.' : 'Recibe estos avisos también en la pantalla de tu teléfono.'}</p><${Boton} icono="BellRing" c="w-full" onClick=${pedirAvisos}>Activar notificaciones<//>${conServidor() && html`<p className="text-[14px] leading-snug text-suave">${QUE_GUARDA}</p>`}<//>`}
       ${S.avisos.lista.length ? html`<${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${S.avisos.lista.map(a => html`<li key=${a.clave} className="flex gap-3 py-3.5"><span className=${'pt-0.5 ' + (nuevos.has(a.clave) ? 'text-azultxt' : 'text-suave')}><${Icono} n=${a.tipo === 'tasa' && /baj/.test(a.titulo) ? 'TrendingDown' : ICONO_AVISO[a.tipo] || 'Bell'} t=${22}/></span><div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-2 leading-tight"><strong className="font-semibold">${a.titulo}</strong><span className="shrink-0 text-[14px] text-suave">${cuando(a.fecha)}</span></p><p className="pt-1 text-[16px] leading-snug text-suave">${a.texto}</p></div></li>`)}</ul><//>` : html`<p className="px-1 leading-snug text-suave">Todavía no hay avisos. Aquí verás cuándo te toca cobrar, los cambios de la tasa y algún consejo.</p>`}
     <//>`;
   };
@@ -1148,16 +1189,17 @@ function iniciarApp() {
     const F = ({ t, s, v, on }) => html`<div className="flex min-h-[56px] items-center justify-between gap-3 py-1"><span className="leading-tight">${t}${s && html`<span className="block pt-0.5 text-[14px] leading-snug text-suave">${s}</span>`}</span><${Interruptor} v=${v} etiqueta=${t} on=${on}/></div>`;
     const pon = k => v => cambiar(d => { d.avisos[k] = v; });
     return html`<${Tarjeta} c="mt-3"><h2 className="text-[20px] font-semibold">Avisos y tasas</h2>
-      ${p === 'default' && html`<${Boton} icono="BellRing" c="mt-3 w-full !min-h-[56px]" onClick=${pedirAvisos}>Activar notificaciones<//>`}
-      ${p === 'granted' && html`<${Boton} icono="BellRing" tipo="suave" c="mt-3 w-full" onClick=${async () => { if (!(await notificar([{ clave: 'prueba', titulo: 'Así te avisará Luz Verde', texto: 'Cobros, cambios de la tasa y algún consejo.' }]))) aviso('El teléfono no mostró la notificación'); }}>Probar una notificación<//>`}
+      ${p === 'default' && html`<${Boton} icono="BellRing" c="mt-3 w-full !min-h-[56px]" onClick=${pedirAvisos}>Activar notificaciones<//>${conServidor() && html`<p className="pt-2 text-[14px] leading-snug text-suave">${QUE_GUARDA}</p>`}`}
+      ${p === 'granted' && html`<${Boton} icono="BellRing" tipo="suave" c="mt-3 w-full" onClick=${async () => { if (conServidor() && a.cerrada) { aviso((await probarPush()) ? 'Cierra la app ahora: llega en unos 10 segundos' : textoPush('red')); return; } if (!(await notificar([{ clave: 'prueba', titulo: 'Así te avisará Luz Verde', texto: 'Cobros, cambios de la tasa y algún consejo.' }]))) aviso('El teléfono no mostró la notificación'); }}>Probar una notificación<//>`}
       ${p === 'denied' && html`<p className="pt-2 leading-snug text-suave">Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono, en Notificaciones, Luz Verde.</p>`}
       ${falta && html`<p className="pt-2 leading-snug text-suave">Para recibir notificaciones, primero instala la app en tu pantalla de inicio.</p><${Boton} icono="Download" tipo="suave" c="mt-3 w-full" onClick=${instalar}>Instalar<//>`}
       <div className="divide-y divide-linea pt-2">
+        ${p === 'granted' && conServidor() && html`<${F} t="Con la app cerrada" s="Un servidor guarda solo qué días avisarte" v=${!!a.cerrada} on=${v => (v ? pedirAvisos() : cambiar(d => { d.avisos.cerrada = false; }))}/>`}
         <${F} t="Cobros y cuotas" s="Dos días antes y el mismo día" v=${a.cobro} on=${pon('cobro')}/>
         <${F} t="Cambios de la tasa BCV" v=${a.tasa} on=${pon('tasa')}/>
         <${F} t="Consejos" s="Uno cada tres días" v=${a.consejo} on=${pon('consejo')}/>
         <${F} t="Actualizar las tasas solas" s="BCV y mercado, según DolarApi. La que escribas tú manda ese día." v=${S.cfg.tasaAuto} on=${v => cambiar(d => { d.cfg.tasaAuto = v; })}/></div>
-      <p className="pt-2 text-[14px] leading-snug text-suave">${esIOS ? 'En iPhone, los avisos salen cuando abres la app. Con la app cerrada todavía no llegan.' : esAndroid ? 'En Android con la app instalada, revisa sola cerca de una vez al día, según cuánto la uses.' : 'En la computadora, los avisos salen cuando abres la app.'}</p><//>`;
+      <p className="pt-2 text-[14px] leading-snug text-suave">${p === 'granted' && conServidor() && a.cerrada ? 'Llegan cerca de las 8:00 de la mañana. Los cambios de la tasa, también cerca de las 7:30 de la noche.' : p !== 'no' && conServidor() ? 'Sin activar los avisos con la app cerrada, los verás al abrirla.' : esIOS ? 'En iPhone, los avisos salen cuando abres la app.' : esAndroid ? 'En Android con la app instalada, revisa sola cerca de una vez al día, según cuánto la uses.' : 'En la computadora, los avisos salen cuando abres la app.'}</p><//>`;
   };
 
   /* ============ SEGURIDAD ============ */
@@ -1215,7 +1257,7 @@ function iniciarApp() {
         ${hay && html`<${F} i=${ICONO_BIO} t=${Cap(BIO)} s=${bio ? 'Abre con el bloqueo de tu teléfono' : 'Usa el bloqueo de tu teléfono'}><${Interruptor} v=${bio} etiqueta=${Cap(BIO)} on=${v => { if (!act) abrir('clave', {}); else if (v) abrir('bio', {}); else { Cerrojo.quitarBio(); dibuja(n => n + 1); aviso(`${Cap(BIO)}: desactivado`); } }}/><//>`}</div>
       ${act && html`<div className="space-y-3 pt-3"><div><p className="px-1 pb-1.5 text-[15px] font-medium text-suave">Pedir la clave al volver</p><${Segmento} id="Cuándo bloquear" v=${Cerrojo.tras()} on=${v => { Cerrojo.ponerTras(v); dibuja(n => n + 1); }} op=${[[0, 'Siempre'], [60, 'Tras 1 min'], [300, 'Tras 5 min']]}/></div>
         <div className="grid grid-cols-2 gap-3"><${Boton} tipo="suave" c="!px-2 !text-[16px]" onClick=${() => abrir('cambiarClave', {})}>Cambiar clave<//><${Boton} tipo="suave" icono="Lock" c="!px-2 !text-[16px]" onClick=${bloquear}>Bloquear ya<//></div></div>`}
-      <details className="mt-2 border-t border-linea"><summary className="flex min-h-[52px] cursor-pointer items-center justify-between text-[16px] text-azultxt">¿Y un video de mi cara, como en el banco?<${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></summary><p className="pb-2 text-[15px] leading-snug text-suave">El banco compara tu video con tu cédula en sus servidores. Luz Verde no tiene servidores ni guarda tu cara. ${/Face ID/.test(BIO) ? 'Face ID mide tu rostro en 3D dentro del teléfono, y una foto o un video no lo engañan.' : 'La verificación la hace el propio teléfono, con su lector de huella o su cámara.'}</p></details><//>`;
+      <details className="mt-2 border-t border-linea"><summary className="flex min-h-[52px] cursor-pointer items-center justify-between text-[16px] text-azultxt">¿Y un video de mi cara, como en el banco?<${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></summary><p className="pb-2 text-[15px] leading-snug text-suave">El banco compara tu video con tu cédula en sus servidores. Luz Verde no recibe ni guarda tu cara. ${/Face ID/.test(BIO) ? 'Face ID mide tu rostro en 3D dentro del teléfono, y una foto o un video no lo engañan.' : 'La verificación la hace el propio teléfono, con su lector de huella o su cámara.'}</p></details><//>`;
   };
 
   /* Pantalla de bloqueo */
@@ -1324,7 +1366,10 @@ function iniciarApp() {
     const pedirAvisos = async () => {
       if (permisoAvisos() === 'no') { instalar(); return; }
       salida(); const r = await Notification.requestPermission(); repinta(n => n + 1);
-      if (r === 'granted') { revisionDiaria(); aviso('Notificaciones activadas'); notificar([{ clave: 'prueba', titulo: 'Notificaciones activadas', texto: 'Te avisaré de tus cobros, de la tasa y con algún consejo.' }]); }
+      if (r === 'granted' && conServidor()) {
+        cambiar(d => { d.avisos.cerrada = true; }); clearTimeout(reloj.current); setToast({ t: 'Activando avisos…' }); await guardarAgenda(vivo.current); const m = await sincronizar(vivo.current);
+        aviso(m ? textoPush(m) : 'Listo: te avisaré aunque la app esté cerrada'); if (m) revisionDiaria();
+      } else if (r === 'granted') { revisionDiaria(); aviso('Notificaciones activadas'); notificar([{ clave: 'prueba', titulo: 'Notificaciones activadas', texto: 'Te avisaré de tus cobros, de la tasa y con algún consejo.' }]); }
       else if (r === 'denied') aviso('Quedaron bloqueadas: cámbialo en los ajustes del teléfono');
     };
     const instalar = async () => {
@@ -1340,11 +1385,11 @@ function iniciarApp() {
     }, []);
     useEffect(() => {
       montada.current = true; const v = () => { if (!document.hidden) revisar(); }, ins = () => repinta(n => n + 1), ya = () => { ins(); aviso('Luz Verde ya está con tus apps'); };
-      document.addEventListener('visibilitychange', v); addEventListener('instalable', ins); addEventListener('instalada', ya); if (permisoAvisos() === 'granted') revisionDiaria();
+      document.addEventListener('visibilitychange', v); addEventListener('instalable', ins); addEventListener('instalada', ya); if (permisoAvisos() === 'granted') revisionDiaria(!!leerPush());
       return () => { montada.current = false; document.removeEventListener('visibilitychange', v); removeEventListener('instalable', ins); removeEventListener('instalada', ya); clearTimeout(reloj.current); };
     }, []);
     useEffect(() => { revisar(); }, [real, S.cfg.bienvenida, S.cfg.tasaAuto]);
-    useEffect(() => { const t = setTimeout(() => { if (S.cfg.bienvenida) guardarAgenda(S); }, 400); return () => clearTimeout(t); }, [S]);
+    useEffect(() => { const t = setTimeout(() => { if (S.cfg.bienvenida) guardarAgenda(S); }, 400), p = setTimeout(() => { if (S.cfg.bienvenida) sincronizar(S); }, 1500); return () => { clearTimeout(t); clearTimeout(p); }; }, [S, real]);
     const sinLeer = S.avisos.lista.filter(a => !a.leido).length;
     useEffect(() => { try { if (navigator.setAppBadge && esApp()) (sinLeer ? navigator.setAppBadge(sinLeer) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* opcional */ } }, [sinLeer]);
     const R = useMemo(() => M.resumen(S, per, hoy), [S, per, hoy]), E = useMemo(() => M.estimar(S, hoy), [S, hoy]);
@@ -1362,7 +1407,7 @@ function iniciarApp() {
     const [ini, setIni] = useState(() => (Cerrojo.activo() ? null : cargar())), [n, setN] = useState(0);
     const bloquear = () => { if (!Cerrojo.abierto()) return; ReactDOM.flushSync(() => setIni(null)); Cerrojo.cerrar(); ultimo = null; scrollTo(0, 0); };
     const alAbrir = async () => { const t = localStorage.getItem(CLAVE), S = t ? M.normalizar(await Cerrojo.leer(t)) : nuevo(); ultimo = S; setN(k => k + 1); setIni(S); };
-    const borrar = () => { turno++; Cerrojo.olvidar(); [CLAVE, CLAVE_ANT, CLAVE_VIEJA].forEach(k => localStorage.removeItem(k)); try { caches.delete('luzverde-datos'); } catch (e) { /* opcional */ } location.reload(); };
+    const borrar = async () => { turno++; Cerrojo.olvidar(); [CLAVE, CLAVE_ANT, CLAVE_VIEJA].forEach(k => localStorage.removeItem(k)); try { caches.delete('luzverde-datos'); } catch (e) { /* opcional */ } await Promise.race([darBajaPush(), new Promise(ok => setTimeout(ok, 2500))]); location.reload(); };
     useEffect(() => {
       const telon = document.getElementById('telon'); let desde = 0;
       const v = () => {
