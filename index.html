@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luz Verde - Tu guardián financiero</title>
+<meta name="claude:search" content="App personal de finanzas para teléfono en una economía de dos monedas. Se anotan ingresos y gastos a tasa BCV, cuotas de Cashea y compras de divisas a tasa real, y un semáforo muestra cuánto queda por gastar en la quincena. Incluye metas de ahorro con fecha estimada, simulador de compras en cuotas y respaldo en JSON. Budget tracker, control de gastos, presupuesto quincenal.">
+<meta name="description" content="Sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.">
+<!-- Vista previa al compartir el enlace por WhatsApp -->
+<meta property="og:title" content="Luz Verde - Tu guardián financiero">
+<meta property="og:description" content="Sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://esegovia91.github.io/luz-verde/">
+<meta property="og:image" content="https://esegovia91.github.io/luz-verde/icono-512.png">
+<!-- App web para iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luz Verde">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1a1e23">
+<link rel="apple-touch-icon" id="icono-ios" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<script>
+/* Extras solo cuando la app está alojada en su propia web: ícono, instalación y uso sin internet.
+   El index.html funciona igual sin esos archivos. */
+if (window.isSecureContext && /^http/.test(location.protocol) && window.self === window.top) {
+  document.getElementById('icono-ios').href = 'icono-180.png';
+  const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.append(m);
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+<style>
+:root{color-scheme:light;--fondo:#f1f1ef;--tarjeta:#fff;--campo:#ececea;--tinta:#15181c;--suave:#5b6068;--linea:#e2e2df;--gris:#c9cac8;--asfalto:#1a1e23;
+--azul:#0a5bd0;--azultxt:#0a5bd0;--sobreazul:#fff;--verde:#0b6e49;--verdetxt:#0b6e49;--verdesuave:#dcefe5;--ambar:#f6b913;--ambartxt:#6b4a00;--ambarsuave:#fdf0cb;--rojo:#c4261d;--rojotxt:#b01e16;--rojosuave:#fbe3e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fondo:#0c0e10;--tarjeta:#1a1d21;--campo:#282c31;--tinta:#f3f4f5;--suave:#a4aab3;--linea:#2d3137;--gris:#4a4f57;--asfalto:#23282e;
+--azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0f7f55;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}}
+:root[data-theme=dark]{color-scheme:dark;--fondo:#0c0e10;--tarjeta:#1a1d21;--campo:#282c31;--tinta:#f3f4f5;--suave:#a4aab3;--linea:#2d3137;--gris:#4a4f57;--asfalto:#23282e;
+--azul:#6fb0ff;--azultxt:#7db8ff;--sobreazul:#06182e;--verde:#0f7f55;--verdetxt:#5fd6a1;--verdesuave:#12352a;--ambar:#f0b21a;--ambartxt:#ffd978;--ambarsuave:#3a2d0c;--rojo:#c9362c;--rojotxt:#ff9c93;--rojosuave:#42191a}
+html{-webkit-text-size-adjust:100%;background:var(--asfalto)}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input,select,textarea,button{font-family:inherit;touch-action:manipulation}
+input,select,textarea{font-size:16px} /* 16px o más: Safari no hace zoom al enfocar */
+input[type=date]{min-width:0}input::-webkit-date-and-time-value{text-align:left}
+summary{list-style:none}summary::-webkit-details-marker{display:none}details[open] .gira{transform:rotate(180deg)}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.cifra{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+/* Márgenes seguros: Dynamic Island arriba, barra de inicio abajo */
+.arriba-seguro{padding-top:max(env(safe-area-inset-top,0px),10px)}
+.bajo-seguro{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 148px)}
+.barra-tabs{padding-bottom:env(safe-area-inset-bottom,0px)}
+.sobre-barra{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
+.aviso{top:calc(max(env(safe-area-inset-top,0px),10px) + 8px)}
+.abajo-seguro{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+.hoja{max-height:calc(var(--alto,100vh) - max(env(safe-area-inset-top,0px),12px) - 8px);margin-bottom:var(--teclado,0px);animation:sube .22s ease-out}
+@keyframes sube{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#arranque{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--verde);color:#fff;text-align:center}
+#arranque img{width:96px;height:96px;border-radius:22px}#arranque b{font-size:26px;line-height:1.1}#arranque p{margin:0;max-width:30ch}
+#arranque button{min-height:48px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:#0b6e49;font-size:17px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<div id="arranque" role="status"><img alt="" src="data:image/png;base64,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"><b>Luz Verde</b><p id="arranque-texto">Preparando tu semáforo…</p></div>
+
+<script>
+/* ============================================================
+   MOTOR FINANCIERO: funciones puras, sin interfaz.
+   Unidades: "$ BCV" = bolívares a tasa oficial · "$ reales" = divisas compradas.
+   Una quincena se escribe 'AAAA-MM-1' (días 1-15) o 'AAAA-MM-2' (día 16 a fin de mes).
+   ============================================================ */
+const Motor = (() => {
+  const DIAS_Q = 365.25 / 24;                       // duración media de una quincena
+  const num = v => (Number.isFinite(+v) ? +v : 0);
+  const r2 = n => { const x = Math.round((Math.abs(n) + 1e-9) * 100) / 100; return n < 0 && x ? -x : x; };
+  const suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- fechas locales (nunca UTC) ---------- */
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const aFecha = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const masDias = (s, n) => { const d = aFecha(s); d.setDate(d.getDate() + Math.round(n)); return iso(d); };
+  const dias = (a, b) => Math.round((aFecha(b) - aFecha(a)) / 864e5);
+  const perDe = s => `${s.slice(0, 7)}-${+s.slice(8) <= 15 ? 1 : 2}`;
+  const finMes = mes => { const [y, m] = mes.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+  const rango = per => { const m = per.slice(0, 7); return per[8] === '1' ? [`${m}-01`, `${m}-15`] : [`${m}-16`, `${m}-${finMes(m)}`]; };
+  const perMas = (per, n) => {
+    const [y, m, q] = per.split('-').map(Number), t = y * 24 + (m - 1) * 2 + (q - 1) + n;
+    return `${Math.floor(t / 24)}-${String(Math.floor((t % 24) / 2) + 1).padStart(2, '0')}-${(t % 2) + 1}`;
+  };
+
+  /* ---------- números: acepta 1.234,56 · 1,234.56 · 1234,5 ---------- */
+  const leerNum = (t, esTasa = false) => {
+    let s = String(t == null ? '' : t).replace(/[^\d.,]/g, '');
+    const c = s.lastIndexOf(','), p = s.lastIndexOf('.');
+    if (c >= 0 && p >= 0) {
+      const dec = c > p ? ',' : '.', mil = dec === ',' ? '.' : ',';
+      s = s.split(mil).join('').replace(dec, '.');
+    } else {
+      const partes = s.split(c >= 0 ? ',' : '.');
+      const miles = partes.length > 2 || (!esTasa && partes.length === 2 && partes[1].length === 3 && +partes[0] > 0);
+      s = partes.join(miles ? '' : '.');
+    }
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = (n, d = 2) => {
+    const [e, f] = Math.abs(n).toFixed(d).split('.');
+    const cero = +`${e}.${f || 0}` === 0;
+    return (n < 0 && !cero ? '-' : '') + e.replace(/\B(?=(\d{3})+$)/g, '.') + (f ? ',' + f : '');
+  };
+
+  /* ---------- estado inicial ---------- */
+  const inicial = () => ({
+    v: 1,
+    cfg: { inicio: '2027-01-01', ahorroModo: 'pct', ahorroPct: 30, ahorroQ1: 0, ahorroQ2: 0, casheaPct: 40, respaldo: '', presupuestoListo: false, bienvenida: false },
+    tasas: { bcv: 949.22, compra: 1100, fecha: '' },
+    hist: {},
+    plantillas: [
+      { id: 'p-bono', nombre: 'Bono primeros 7 días', usd: 0, dia: 7, q: 1, activa: true, tipo: 'Bono' },
+      { id: 'p-ticket', nombre: 'Bono Ticket Alimentario', usd: 0, dia: 7, q: 1, activa: true, tipo: 'Ticket' },
+      { id: 'p-q1', nombre: 'Quincena 1', usd: 0, dia: 15, q: 1, activa: true, tipo: 'Sueldo' },
+      { id: 'p-q2', nombre: 'Quincena 2', usd: 0, dia: 30, q: 2, activa: true, tipo: 'Sueldo' },
+    ],
+    ingresos: [],
+    cats: [
+      { id: 'c-net', nombre: 'Pago de Internet', tipo: 'fijo', usd: 25, rep: 'q1', icono: 'Wifi' },
+      { id: 'c-com', nombre: 'Comida / Mercado', tipo: 'variable', usd: 220, rep: 'ambas', icono: 'Utensils' },
+      { id: 'c-gas', nombre: 'Gasolina para vehículo', tipo: 'variable', usd: 30, rep: 'ambas', icono: 'Fuel' },
+      { id: 'c-eve', nombre: 'Gastos Eventuales', tipo: 'eventual', usd: 50, rep: 'ambas', icono: 'Zap' },
+    ],
+    gastos: [], cashea: [], compras: [], metas: [], abonos: [],
+  });
+
+  /* Convierte cualquier respaldo (viejo, parcial o editado a mano) en un estado válido. */
+  const normalizar = x => {
+    const b = inicial();
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return b;
+    const f = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(aFecha(s)) === s ? s : null);
+    const txt = (s, d = '') => (typeof s === 'string' ? s.slice(0, 120) : d);
+    const pos = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? +v : d);
+    const lista = (l, d, fn) => (Array.isArray(l) ? l.filter(o => o && typeof o === 'object').map(fn).filter(Boolean) : d);
+    const uno = (v, op, d) => (op.includes(v) ? v : d);
+    const c = x.cfg || {}, t = x.tasas || {};
+    const S = {
+      v: 1,
+      cfg: {
+        inicio: f(c.inicio) || b.cfg.inicio, ahorroModo: uno(c.ahorroModo, ['pct', 'fijo'], 'pct'),
+        ahorroPct: Math.min(100, pos(c.ahorroPct, 30)), ahorroQ1: pos(c.ahorroQ1, b.cfg.ahorroQ1), ahorroQ2: pos(c.ahorroQ2, b.cfg.ahorroQ2),
+        casheaPct: Math.min(50, Math.max(40, pos(c.casheaPct, 40))), respaldo: f(c.respaldo) || '', presupuestoListo: !!c.presupuestoListo,
+        bienvenida: !!c.bienvenida || [x.gastos, x.ingresos, x.compras, x.cashea, x.metas].some(l => Array.isArray(l) && l.length > 0),
+      },
+      tasas: { bcv: pos(t.bcv) || b.tasas.bcv, compra: pos(t.compra) || b.tasas.compra, fecha: f(t.fecha) || '' },
+      hist: {},
+      plantillas: lista(x.plantillas, b.plantillas, o => ({ id: txt(o.id) || id(), nombre: txt(o.nombre, 'Ingreso'), usd: pos(o.usd), dia: Math.min(31, Math.max(1, Math.round(pos(o.dia, 1)))), q: +o.q === 2 ? 2 : 1, activa: o.activa !== false, tipo: uno(o.tipo, ['Sueldo', 'Bono', 'Ticket', 'Extra'], 'Extra') })),
+      ingresos: lista(x.ingresos, [], o => f(o.fecha) && { id: txt(o.id) || id(), fecha: o.fecha, per: /^\d{4}-(0[1-9]|1[0-2])-[12]$/.test(o.per) ? o.per : perDe(o.fecha), tipo: uno(o.tipo, ['Sueldo', 'Bono', 'Ticket', 'Extra'], 'Extra'), concepto: txt(o.concepto, 'Ingreso'), usd: pos(o.usd), tasa: pos(o.tasa) || b.tasas.bcv, pl: o.pl ? txt(o.pl) : null }),
+      cats: lista(x.cats, b.cats, o => ({ id: txt(o.id) || id(), nombre: txt(o.nombre, 'Categoría'), tipo: uno(o.tipo, ['fijo', 'variable', 'eventual'], 'variable'), usd: pos(o.usd), rep: uno(o.rep, ['q1', 'q2', 'ambas'], 'ambas'), icono: txt(o.icono, 'Tag') })),
+      gastos: lista(x.gastos, [], o => f(o.fecha) && { id: txt(o.id) || id(), fecha: o.fecha, cat: txt(o.cat), nota: txt(o.nota), moneda: uno(o.moneda, ['bs', 'bcv', 'div'], 'bs'), monto: pos(o.monto), tasa: pos(o.tasa) || b.tasas.bcv, compra: pos(o.compra) || b.tasas.compra }),
+      cashea: lista(x.cashea, [], o => f(o.fecha) && { id: txt(o.id) || id(), fecha: o.fecha, tienda: txt(o.tienda, 'Compra'), total: pos(o.total), pct: pos(o.pct), inicial: pos(o.inicial), tasa: pos(o.tasa) || b.tasas.bcv, cuotas: lista(o.cuotas, [], q => f(q.fecha) && { usd: pos(q.usd), fecha: q.fecha, pag: q.pag && f(q.pag.fecha) ? { fecha: q.pag.fecha, tasa: pos(q.pag.tasa) || b.tasas.bcv } : null }) }),
+      compras: lista(x.compras, [], o => f(o.fecha) && pos(o.tasa) > 0 && { id: txt(o.id) || id(), fecha: o.fecha, bs: pos(o.bs), tasa: +o.tasa, bcv: pos(o.bcv) || b.tasas.bcv, asig: lista(o.asig, [], a => ({ meta: txt(a.meta), usd: pos(a.usd) })) }),
+      metas: lista(x.metas, [], o => ({ id: txt(o.id) || id(), nombre: txt(o.nombre, 'Meta'), monto: pos(o.monto), base: num(o.base), fecha: f(o.fecha) || '2027-12-31', prio: uno(+o.prio, [1, 2, 3], 2) })),
+      abonos: lista(x.abonos, [], o => f(o.fecha) && { id: txt(o.id) || id(), fecha: o.fecha, meta: txt(o.meta), usd: num(o.usd), libre: !!o.libre }),
+    };
+    if (x.hist && typeof x.hist === 'object') for (const k of Object.keys(x.hist)) if (f(k)) S.hist[k] = { bcv: pos(x.hist[k].bcv), compra: pos(x.hist[k].compra) };
+    return S;
+  };
+
+  /* Tasa guardada para una fecha: la de ese día o la última anterior; si no hay, la de hoy. */
+  const tasaEn = (S, fecha) => {
+    const k = Object.keys(S.hist).filter(d => d <= fecha).sort().pop();
+    return k && S.hist[k].bcv > 0 ? { bcv: S.hist[k].bcv, compra: S.hist[k].compra || S.tasas.compra } : { bcv: S.tasas.bcv, compra: S.tasas.compra };
+  };
+
+  /* ---------- ingresos ---------- */
+  const ingresosPer = (S, per) => {
+    const mes = per.slice(0, 7), q = +per[8];
+    const reales = S.ingresos.filter(i => i.per === per).map(i => ({ ...i, real: true }));
+    const cobradas = new Set(S.ingresos.filter(i => i.pl && i.per.slice(0, 7) === mes).map(i => i.pl));
+    const porCobrar = S.plantillas.filter(p => p.activa && p.q === q && !cobradas.has(p.id)).map(p => ({
+      id: p.id, pl: p.id, per, tipo: p.tipo, concepto: p.nombre, usd: p.usd, real: false,
+      fecha: `${mes}-${String(Math.min(p.dia, finMes(mes))).padStart(2, '0')}`,
+    }));
+    const items = [...reales, ...porCobrar].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const real = r2(suma(reales, i => i.usd)), pendiente = r2(suma(porCobrar, i => i.usd));
+    return { items, real, pendiente, total: r2(real + pendiente) };
+  };
+
+  /* ---------- gastos ---------- */
+  const usdGasto = g => (g.moneda === 'bs' ? g.monto / g.tasa : g.moneda === 'bcv' ? g.monto : (g.monto * g.compra) / g.tasa);
+  const bsGasto = g => usdGasto(g) * g.tasa;
+  const cuotaCat = (c, q) => (c.rep === 'ambas' ? c.usd / 2 : c.rep === 'q' + q ? c.usd : 0);
+  const gastoCat = (S, cat, per) => suma(S.gastos.filter(g => g.cat === cat && perDe(g.fecha) === per), usdGasto);
+
+  /* Los fijos se reservan antes del tope. Pagar por adelantado en Q1 libera la reserva de Q2,
+     y lo reservado en Q1 sin pagar sigue disponible en Q2. Solo el exceso toca el gasto libre. */
+  const fijosPer = (S, per) => {
+    const mes = per.slice(0, 7), q = +per[8];
+    const det = S.cats.filter(c => c.tipo === 'fijo').map(c => {
+      const a1 = cuotaCat(c, 1), a2 = cuotaCat(c, 2), s1 = gastoCat(S, c.id, mes + '-1'), e1 = Math.max(0, s1 - a1);
+      if (q === 1) return { cat: c, reserva: a1, gastado: s1, exceso: e1 };
+      const res = Math.max(0, a2 - e1), s2 = gastoCat(S, c.id, mes + '-2');
+      return { cat: c, reserva: res, gastado: s2, exceso: Math.max(0, s2 - res - Math.max(0, a1 - s1)) };
+    });
+    return { det, reserva: r2(suma(det, d => d.reserva)), gastado: r2(suma(det, d => d.gastado)), exceso: r2(suma(det, d => d.exceso)) };
+  };
+
+  /* ---------- Cashea ---------- */
+  const planCashea = (total, pct, fecha) => {
+    const ini = r2((total * pct) / 100), resto = r2(total - ini), c = r2(resto / 3);
+    return { inicial: ini, cuotas: [c, c, r2(resto - 2 * c)].map((usd, i) => ({ usd, fecha: masDias(fecha, 14 * (i + 1)), pag: null })) };
+  };
+  const pagosCashea = S => S.cashea.flatMap(k => [
+    ...(k.inicial > 0 ? [{ k, n: 0, usd: k.inicial, fecha: k.fecha, pag: { fecha: k.fecha, tasa: k.tasa } }] : []),
+    ...k.cuotas.map((c, i) => ({ k, n: i + 1, ...c })),
+  ]);
+  const deudaCashea = S => {
+    const act = S.cashea.filter(k => k.cuotas.some(c => !c.pag));
+    return { activas: act.length, usd: r2(suma(act, k => suma(k.cuotas.filter(c => !c.pag), c => c.usd))) };
+  };
+
+  const ahorroPer = (S, per, ingreso) => r2(S.cfg.ahorroModo === 'pct' ? (ingreso * S.cfg.ahorroPct) / 100 : per[8] === '1' ? S.cfg.ahorroQ1 : S.cfg.ahorroQ2);
+
+  /* ---------- Guardián: Tope = Ingresos - Fijos - Ahorro ---------- */
+  const resumen = (S, per, hoy) => {
+    const [ini, fin] = rango(per), ing = ingresosPer(S, per), fijos = fijosPer(S, per);
+    const ahorro = ahorroPer(S, per, ing.total);
+    const bruto = r2(ing.total - fijos.reserva - ahorro), tope = Math.max(0, bruto);
+    const esFijo = new Set(S.cats.filter(c => c.tipo === 'fijo').map(c => c.id));
+    const libres = S.gastos.filter(g => !esFijo.has(g.cat) && perDe(g.fecha) === per);
+    const gastos = r2(suma(libres, usdGasto) + fijos.exceso);
+    const pagos = pagosCashea(S).filter(p => perDe(p.fecha) === per);
+    const cuotas = r2(suma(pagos.filter(p => p.n), p => p.usd)), iniciales = r2(suma(pagos.filter(p => !p.n), p => p.usd));
+    const compras = S.compras.filter(c => perDe(c.fecha) === per);
+    const comprado = r2(suma(compras, c => c.bs / c.bcv)), compradoReal = r2(suma(compras, c => c.bs / c.tasa));
+    const extra = r2(Math.max(0, comprado - ahorro));          // divisas por encima del plan: salen del margen
+    const usado = r2(gastos + cuotas + iniciales), exceso = r2(Math.max(0, usado - tope));
+    const saldo = r2(Math.max(0, tope - usado - extra)), pct = tope > 0 ? (usado + extra) / tope : usado > 0 ? 9.99 : 0;
+    const estado = exceso > 0 || (tope <= 0 && ing.total > 0) ? 'rojo' : pct >= 0.8 - 1e-9 ? 'ambar' : 'verde';
+    const quedan = hoy > fin ? 0 : hoy < ini ? dias(ini, fin) + 1 : dias(hoy, fin) + 1;
+    const gastadoHoy = r2(suma(libres.filter(g => g.fecha === hoy), usdGasto));
+    const diario = quedan && !exceso ? r2((saldo + gastadoHoy) / quedan) : 0;
+    const variables = S.cats.filter(c => c.tipo !== 'fijo').map(c => Math.max(0, cuotaCat(c, +per[8]) - gastoCat(S, c.id, per)));
+    return { per, ini, fin, ing, fijos, ahorro, bruto, tope, gastos, cuotas, iniciales, pagos, comprado, compradoReal, extra, usado, exceso, saldo, pct, estado, quedan, gastadoHoy, diario, porGastar: r2(suma(variables, v => v)) };
+  };
+
+  /* ---------- metas en $ reales ---------- */
+  const saldoMeta = (S, m) => r2(m.base + suma(S.compras, c => suma(c.asig.filter(a => a.meta === m.id), a => a.usd)) + suma(S.abonos.filter(a => a.meta === m.id), a => a.usd));
+  const sinMeta = S => {
+    const ids = new Set(S.metas.map(m => m.id));
+    return r2(suma(S.compras, c => suma(c.asig.filter(a => !ids.has(a.meta)), a => a.usd)) + suma(S.abonos.filter(a => !ids.has(a.meta)), a => a.usd) - suma(S.abonos.filter(a => a.libre), a => a.usd));
+  };
+  const conSaldo = S => S.metas.map(m => { const s = saldoMeta(S, m); return { ...m, saldo: s, falta: r2(Math.max(0, m.monto - s)), avance: m.monto > 0 ? Math.max(0, Math.min(1, s / m.monto)) : 0 }; });
+  const cercania = (a, b) => b.avance - a.avance || a.falta - b.falta;
+  const porPrioridad = (a, b) => a.prio - b.prio || cercania(a, b);
+
+  const repartir = (S, usd, destino = 'auto') => {
+    let resto = r2(usd); const asig = [];
+    if (destino !== 'auto') return [{ meta: destino, usd: resto }];
+    for (const m of conSaldo(S).filter(m => m.falta > 0).sort(porPrioridad)) {
+      const x = r2(Math.min(resto, m.falta)); if (x > 0) { asig.push({ meta: m.id, usd: x }); resto = r2(resto - x); }
+    }
+    if (resto > 0) asig.push({ meta: '', usd: resto });
+    return asig;
+  };
+
+  /* Ritmo por quincena en $ reales: promedio de hasta 4 quincenas cerradas; si no hay, el plan. */
+  const ritmo = (S, hoy) => {
+    const f = S.tasas.bcv / S.tasas.compra, plan = q => ahorroPer(S, `2027-01-${q}`, suma(S.plantillas.filter(p => p.activa && p.q === q), p => p.usd));
+    const planBCV = r2((plan(1) + plan(2)) / 2), planReal = planBCV * f, actual = perDe(hoy);
+    const regs = [...S.ingresos.map(i => i.per), ...S.gastos.map(g => perDe(g.fecha)), ...S.compras.map(c => perDe(c.fecha))].sort();
+    const desde = regs.length && regs[0] > perDe(S.cfg.inicio) ? regs[0] : perDe(S.cfg.inicio), cerradas = [];
+    if (regs.length) for (let p = perMas(actual, -1); p >= desde && cerradas.length < 4; p = perMas(p, -1)) cerradas.push(p);
+    if (!cerradas.length) return { porQ: planReal, planReal, planBCV, base: 'plan', n: 0 };
+    return { porQ: suma(S.compras.filter(c => cerradas.includes(perDe(c.fecha))), c => c.bs / c.tasa) / cerradas.length, planReal, planBCV, base: 'real', n: cerradas.length };
+  };
+  const semanasAtraso = (S, hoy, excesoBCV) => {
+    const r = ritmo(S, hoy), v = r.porQ > 0 ? r.porQ : r.planReal;
+    if (excesoBCV <= 0) return 0;
+    return v > 0 ? (((excesoBCV * S.tasas.bcv) / S.tasas.compra / v) * DIAS_Q) / 7 : Infinity;
+  };
+  const textoAtraso = s => {
+    if (!Number.isFinite(s)) return 'tiempo indefinido';
+    if (s < 1) { const d = Math.max(1, Math.round(s * 7)); return `${d} ${d === 1 ? 'día' : 'días'}`; }
+    const n = s < 9 ? s : (s * 7) / 30.44, t = fmt(n, 1).replace(',0', '');
+    return `${t} ${s < 9 ? (t === '1' ? 'semana' : 'semanas') : 'meses'}`;
+  };
+  const estimar = (S, hoy) => {
+    const rit = ritmo(S, hoy), R = resumen(S, perDe(hoy), hoy), f = S.tasas.bcv / S.tasas.compra;
+    const pend = Math.max(0, R.ahorro * f - R.compradoReal) - R.exceso * f;     // lo que aún entrará esta quincena
+    let acum = 0; const fechas = {};
+    for (const m of conSaldo(S).filter(m => m.falta > 0).sort(porPrioridad)) {
+      acum += m.falta;
+      if (acum <= pend) fechas[m.id] = R.fin;
+      else { const d = rit.porQ > 0 ? ((acum - pend) / rit.porQ) * DIAS_Q : Infinity; fechas[m.id] = d < 7300 ? masDias(R.fin, d) : null; }
+    }
+    const lista = conSaldo(S).map(m => ({ ...m, est: m.falta > 0 ? fechas[m.id] : null, lista: m.falta <= 0 }));
+    lista.forEach(m => { m.tarde = m.lista ? 0 : m.est ? Math.max(0, dias(m.fecha, m.est)) : Infinity; });
+    lista.sort((a, b) => a.lista - b.lista || cercania(a, b) || a.prio - b.prio);
+    /* ritmo mínimo para llegar a todas las fechas */
+    let nec = 0, ac = 0;
+    for (const m of lista.filter(m => !m.lista).sort((a, b) => a.fecha.localeCompare(b.fecha))) { ac += m.falta; nec = Math.max(nec, ac / Math.max(1, dias(hoy, m.fecha) / DIAS_Q)); }
+    return { metas: lista, ritmo: rit, necesarioReal: nec, necesarioBCV: r2(nec / f) };
+  };
+
+  /* ---------- cómo dividir cada cobro de la quincena ---------- */
+  const dividir = (S, per, hoy) => {
+    const R = resumen(S, per, hoy), it = R.ing.items.map(i => ({ ...i, fijos: 0, divisas: 0, libre: i.usd }));
+    const tk = it.filter(i => i.tipo === 'Ticket'), no = it.filter(i => i.tipo !== 'Ticket');
+    let F = R.fijos.reserva, A = R.ahorro;
+    let comida = suma(R.fijos.det.filter(d => /comida|mercado|aliment/i.test(d.cat.nombre)), d => d.reserva);
+    const usa = (i, k, x) => { i[k] = r2(i[k] + x); i.libre = r2(i.libre - x); };
+    for (const i of tk) { const x = r2(Math.min(comida, i.libre)); usa(i, 'fijos', x); comida -= x; F = r2(F - x); }
+    for (const i of [...no, ...tk]) { const x = r2(Math.min(F, i.libre)); usa(i, 'fijos', x); F = r2(F - x); }
+    const base = suma(no, i => i.libre), meta = Math.min(A, base);
+    no.forEach((i, n) => { const x = n === no.length - 1 ? r2(Math.min(i.libre, meta - suma(no.slice(0, n), j => j.divisas))) : r2(base > 0 ? (meta * i.libre) / base : 0); usa(i, 'divisas', Math.max(0, x)); });
+    A = r2(A - suma(no, i => i.divisas));
+    for (const i of tk) { const x = r2(Math.min(A, i.libre)); usa(i, 'divisas', x); A = r2(A - x); }
+    return { items: it, R, falta: r2(F + A) };
+  };
+
+  /* ---------- freno de Cashea ---------- */
+  const porPeriodo = l => l.reduce((o, c) => { const p = perDe(c.fecha); o[p] = o[p] || { n: 0, usd: 0 }; o[p].n++; o[p].usd += c.usd; return o; }, {});
+  const cuotaSegura = (S, fecha, hoy) => {
+    const R0 = resumen(S, perDe(fecha), hoy), p = porPeriodo([1, 2, 3].map(i => ({ fecha: masDias(fecha, 14 * i), usd: 0 })));
+    const det = Object.keys(p).sort().map(per => {
+      const R = resumen(S, per, hoy), lim = r2((R.tope * S.cfg.casheaPct) / 100);
+      return { per, n: p[per].n, tope: R.tope, lim, comprometido: R.cuotas, max: Math.max(0, Math.min(lim - R.cuotas, R.saldo)) / p[per].n };
+    });
+    const cuota = R0.saldo <= 0 ? 0 : Math.floor(Math.min(...det.map(d => d.max)) * 100 + 1e-6) / 100;
+    return { cuota, det, bloqueado: cuota <= 0, limiteActual: r2((R0.tope * S.cfg.casheaPct) / 100), saldoActual: R0.saldo };
+  };
+  const simular = (S, { total, pct, fecha }, hoy) => {
+    const plan = planCashea(total, pct, fecha), ev = [{ n: 0, usd: plan.inicial, fecha }, ...plan.cuotas.map((c, i) => ({ n: i + 1, usd: c.usd, fecha: c.fecha }))].filter(e => e.usd > 0);
+    const pers = [...new Set(ev.map(e => perDe(e.fecha)))].sort().map(per => {
+      const R = resumen(S, per, hoy), mios = ev.filter(e => perDe(e.fecha) === per), mas = r2(suma(mios, e => e.usd)), masCuotas = suma(mios.filter(e => e.n), e => e.usd);
+      const lim = r2((R.tope * S.cfg.casheaPct) / 100), queda = r2(R.saldo - mas), nuevoExceso = Math.max(0, -queda);   // lo que esta compra le quitaría al ahorro
+      return { per, R, ev: mios, mas, lim, nuevoExceso, queda, pasaLimite: masCuotas > 0 && r2(R.cuotas + masCuotas) > lim, aprieta: r2(R.saldo - mas) < R.porGastar };
+    });
+    const exceso = r2(suma(pers, p => p.nuevoExceso)), sinMargen = resumen(S, perDe(fecha), hoy).saldo <= 0 || pers.some(p => p.queda < 0);
+    const veredicto = sinMargen || exceso > 0 ? 'no' : pers.some(p => p.pasaLimite || p.aprieta) ? 'justo' : 'si';
+    return { ...plan, pers, exceso, semanas: semanasAtraso(S, hoy, exceso), veredicto };
+  };
+
+  const mesIngresos = (S, mes) => {
+    const l = S.ingresos.filter(i => i.fecha.slice(0, 7) === mes), usd = r2(suma(l, i => i.usd)), bs = r2(suma(l, i => i.usd * i.tasa));
+    return { mes, lista: l.sort((a, b) => b.fecha.localeCompare(a.fecha)), usd, bs, tasa: usd > 0 ? bs / usd : 0 };
+  };
+
+  return { DIAS_Q, num, r2, suma, id, iso, aFecha, masDias, dias, perDe, finMes, rango, perMas, leerNum, fmt, inicial, normalizar, tasaEn, ingresosPer, usdGasto, bsGasto, cuotaCat, gastoCat, fijosPer, planCashea, pagosCashea, deudaCashea, ahorroPer, resumen, saldoMeta, sinMeta, conSaldo, repartir, ritmo, semanasAtraso, textoAtraso, estimar, dividir, cuotaSegura, simular, mesIngresos };
+})();
+</script>
+
+<script>
+/* ============================================================
+   INTERFAZ: React 18 + htm (plantillas sin compilador) + Tailwind + Lucide
+   ============================================================ */
+function iniciarApp() {
+  const { useState, useEffect, useRef, useMemo, useContext, createContext, useCallback } = React;
+  const html = htm.bind(React.createElement), M = Motor, { fmt, r2, leerNum } = M;
+
+  /* ---------- formato ---------- */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const usd = n => { const x = r2(n), a = fmt(Math.abs(x), Number.isInteger(x) ? 0 : 2); return (x < 0 ? '-$' : '$') + a; };
+  const bs = n => { const x = r2(n); return (x < 0 ? '-' : '') + 'Bs. ' + fmt(Math.abs(x), Math.abs(x) >= 1000 ? 0 : 2); };
+  const bs2 = n => 'Bs. ' + fmt(r2(n), 2);
+  const pct = n => fmt(n * 100, 1).replace(',0', '') + ' %';
+  const mesNom = m => `${MESES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const Cap = s => s[0].toUpperCase() + s.slice(1);
+  const perNom = p => `Quincena ${p[8]} · ${mesNom(p)}`;
+  const perCorto = p => `Q${p[8]} ${MESES[+p.slice(5, 7) - 1].slice(0, 3)}`;
+  const fechaC = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1].slice(0, 3)}`;
+  const fechaL = f => `${fechaC(f)} ${f.slice(0, 4)}`;
+  const aTexto = n => (n ? String(r2(n)).replace('.', ',') : '');
+  const hoyReal = () => M.iso(new Date());
+
+  /* ---------- guardado: localStorage con respaldo en memoria ---------- */
+  const CLAVE = 'luzverde:v1', CLAVE_VIEJA = 'ruta2027:v1', CLAVE_ANT = 'luzverde:anterior', SITIO = 'https://esegovia91.github.io/luz-verde/';
+  let guardaBien = true;
+  const guardar = S => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); guardaBien = true; } catch (e) { guardaBien = false; } };
+  /* Quien empieza a mitad de año arranca en su quincena actual, no en enero */
+  const nuevo = () => { const S = M.inicial(), q = M.rango(M.perDe(hoyReal()))[0]; if (q > S.cfg.inicio) S.cfg.inicio = q; return S; };
+  const cargar = () => {
+    try { const t = localStorage.getItem(CLAVE) || localStorage.getItem(CLAVE_VIEJA); if (t) return M.normalizar(JSON.parse(t)); localStorage.setItem(CLAVE + ':prueba', '1'); localStorage.removeItem(CLAVE + ':prueba'); }
+    catch (e) { guardaBien = false; }
+    return nuevo();
+  };
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* opcional */ }
+
+  /* En la vista de Claude las descargas pasan por esta capacidad; en Safari queda en null. */
+  let descargasClaude = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { descargasClaude = d; }).catch(() => {}); } catch (e) { /* no disponible */ }
+  const esMovil = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const copiar = async t => {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.append(a); a.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* sin permiso */ } a.remove(); return ok;
+    }
+  };
+
+  const Ctx = createContext(null), useApp = () => useContext(Ctx);
+
+  /* ============ piezas ============ */
+  const Icono = ({ n, t = 22, c = '', g = 2 }) => {
+    const nodo = lucide.icons[n] || lucide.icons.Tag, hijos = Array.isArray(nodo[2]) ? nodo[2] : nodo;
+    return html`<svg width=${t} height=${t} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth=${g} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className=${'shrink-0 ' + c}>${hijos.map(([el, at], i) => React.createElement(el, { ...at, key: i }))}</svg>`;
+  };
+  const Tarjeta = ({ children, c = '', ...p }) => html`<section className=${'rounded-[20px] bg-tarjeta p-4 ' + c} ...${p}>${children}</section>`;
+  const TituloTab = ({ children }) => html`<h1 className="px-1 pt-5 pb-3 text-[32px] font-bold leading-none tracking-tight">${children}</h1>`;
+  const Sub = ({ children, der }) => html`<div className="flex items-end justify-between gap-3 px-1 pt-6 pb-2"><h2 className="text-[20px] font-semibold leading-tight">${children}</h2>${der}</div>`;
+  const Boton = ({ children, icono, tipo = 'azul', c = '', ...p }) => html`<button type="button" className=${`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-semibold active:opacity-70 disabled:opacity-40 ${{ azul: 'bg-azul text-sobreazul', suave: 'bg-campo text-azultxt', rojo: 'bg-rojosuave text-rojotxt', linea: 'border border-linea text-tinta' }[tipo]} ${c}`} ...${p}>${icono && html`<${Icono} n=${icono} t=${20}/>`}${children}</button>`;
+  const Mini = ({ children, icono, ...p }) => html`<button type="button" className="-my-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-1 text-[16px] font-semibold text-azultxt active:opacity-60" ...${p}>${icono && html`<${Icono} n=${icono} t=${18}/>`}${children}</button>`;
+  const Ficha = ({ children, tono = 'gris', icono }) => html`<span className=${`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-tight ${{ gris: 'bg-campo text-suave', verde: 'bg-verdesuave text-verdetxt', ambar: 'bg-ambarsuave text-ambartxt', rojo: 'bg-rojosuave text-rojotxt' }[tono]}`}>${icono && html`<${Icono} n=${icono} t=${14}/>`}${children}</span>`;
+  const Barra = ({ v, tono = 'azul', marca }) => html`<div className="relative h-2.5 overflow-hidden rounded-full bg-campo"><div className=${`h-full rounded-full ${{ azul: 'bg-azul', verde: 'bg-verde', ambar: 'bg-ambar', rojo: 'bg-rojo' }[tono]}`} style=${{ width: Math.min(100, Math.max(0, v * 100)) + '%' }}></div>${marca && html`<i className="absolute inset-y-0 w-0.5 bg-tarjeta" style=${{ left: marca * 100 + '%' }}></i>`}</div>`;
+  const Fila = ({ a, b, sub, fuerte, tono }) => html`<div className=${'flex items-baseline justify-between gap-3 py-2 ' + (fuerte ? 'font-semibold' : '')}><span>${a}${sub && html`<span className="block text-[14px] font-normal text-suave">${sub}</span>`}</span><span className=${'shrink-0 tabular-nums ' + ({ rojo: 'text-rojotxt', verde: 'text-verdetxt' }[tono] || '')}>${b}</span></div>`;
+
+  const Segmento = ({ op, v, on, id }) => html`<div role="group" aria-label=${id} className="flex rounded-2xl bg-campo p-1">${op.map(([k, t]) => html`<button key=${k} type="button" aria-pressed=${v === k} onClick=${() => on(k)} className=${`min-h-[44px] flex-1 rounded-xl px-1 text-[16px] ${v === k ? 'bg-tarjeta font-semibold shadow-sm' : 'text-suave'}`}>${t}</button>`)}</div>`;
+  const Interruptor = ({ v, on, etiqueta }) => html`<button type="button" role="switch" aria-checked=${v} aria-label=${etiqueta} onClick=${() => on(!v)} className="flex h-[44px] w-[52px] shrink-0 items-center"><span className=${`flex h-[31px] w-[51px] items-center rounded-full p-0.5 transition-colors ${v ? 'bg-verde' : 'bg-gris'}`}><i className=${`h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${v ? 'translate-x-5' : ''}`}></i></span></button>`;
+
+  const claseCampo = 'h-[52px] w-full rounded-2xl bg-campo px-3.5 text-[17px] text-tinta outline-none focus:ring-2 focus:ring-azul';
+  const Campo = ({ t, id, nota, children }) => html`<div className="block"><label htmlFor=${id} className="mb-1.5 block px-1 text-[15px] font-medium text-suave">${t}</label>${children}${nota && html`<p className="mt-1.5 px-1 text-[14px] leading-snug text-suave">${nota}</p>`}</div>`;
+  const Texto = ({ id, v, on, ...p }) => html`<input id=${id} type="text" autoComplete="off" maxLength="80" value=${v} onChange=${e => on(e.target.value)} className=${claseCampo} ...${p}/>`;
+  const Fecha = ({ id, v, on }) => html`<input id=${id} type="date" value=${v} onChange=${e => e.target.value && on(e.target.value)} className=${claseCampo + ' appearance-none text-left'}/>`;
+  const Elegir = ({ id, v, on, op }) => html`<div className="relative"><select id=${id} value=${v} onChange=${e => on(e.target.value)} className=${claseCampo + ' appearance-none pr-10'}>${op.map(([k, t]) => html`<option key=${k} value=${k}>${t}</option>`)}</select><${Icono} n="ChevronDown" c="pointer-events-none absolute right-3 top-[15px] text-suave"/></div>`;
+  const Monto = ({ id, v, on, pre = '$', suf, grande, foco, etiqueta }) => html`<div className=${`flex items-center gap-2 rounded-2xl bg-campo px-3.5 focus-within:ring-2 focus-within:ring-azul ${grande ? 'h-[66px]' : 'h-[52px]'}`}><span className=${'text-suave ' + (grande ? 'text-[24px]' : 'text-[17px]')}>${pre}</span><input id=${id} type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder="0,00" data-foco=${foco ? '1' : undefined} aria-label=${etiqueta} value=${v} onChange=${e => on(e.target.value.replace(/[^\d.,]/g, ''))} className=${`cifra h-full min-w-0 flex-1 bg-transparent outline-none ${grande ? 'text-[36px] font-bold' : 'text-[18px] font-semibold'}`}/>${suf && html`<span className="text-[15px] text-suave">${suf}</span>`}</div>`;
+  const Opciones = ({ op, v, on, etiqueta }) => html`<div role="group" aria-label=${etiqueta} className="flex flex-wrap gap-2">${op.map(([k, t, ic]) => html`<button key=${k} type="button" aria-pressed=${v === k} onClick=${() => on(k)} className=${`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-[16px] ${v === k ? 'bg-azul font-semibold text-sobreazul' : 'bg-campo'}`}>${ic && html`<${Icono} n=${ic} t=${18}/>`}${t}</button>`)}</div>`;
+
+  /* Hoja inferior estilo iOS: "Guardar" va arriba para que el teclado nunca lo tape. */
+  const Hoja = ({ titulo, onGuardar, puede = true, accion = 'Guardar', children }) => {
+    const { cerrar } = useApp();
+    useEffect(() => {
+      const k = e => e.key === 'Escape' && cerrar(), r = document.documentElement;
+      addEventListener('keydown', k); r.style.overflow = 'hidden';
+      return () => { removeEventListener('keydown', k); r.style.overflow = ''; };
+    }, []);
+    return html`<div className="fixed inset-0 z-50 flex items-end justify-center">
+      <div className="absolute inset-0 bg-black/50" onClick=${cerrar}></div>
+      <form role="dialog" aria-modal="true" aria-label=${titulo} onSubmit=${e => { e.preventDefault(); if (onGuardar && puede) onGuardar(); }} className="hoja relative flex w-full max-w-[480px] flex-col rounded-t-[26px] bg-fondo">
+        <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2">
+          <button type="button" onClick=${cerrar} className="min-h-[44px] px-2 text-[17px] text-azultxt active:opacity-60">${onGuardar ? 'Cancelar' : 'Cerrar'}</button>
+          <h2 className="truncate text-center text-[17px] font-semibold">${titulo}</h2>
+          ${onGuardar ? html`<button type="submit" disabled=${!puede} className="min-h-[44px] rounded-full bg-azul px-4 text-[17px] font-semibold text-sobreazul active:opacity-70 disabled:opacity-35">${accion}</button>` : html`<span className="w-[60px]"></span>`}
+        </header>
+        <div className="abajo-seguro space-y-4 overflow-y-auto overscroll-contain px-4 pt-2">${children}</div>
+      </form>
+    </div>`;
+  };
+
+  /* ============ cabecera de tasas ============ */
+  const TasaRapida = ({ k, t }) => {
+    const { S, ponerTasa } = useApp(), [ed, setEd] = useState(null), ref = useRef(null);
+    const listo = () => { if (ed === null) return; const n = leerNum(ed, true); if (n > 0) ponerTasa({ [k]: n }); setEd(null); };
+    return html`<label className="block min-w-0 flex-1 rounded-xl bg-white/15 px-3 py-1.5 focus-within:bg-white focus-within:text-black">
+      <span className="block truncate text-[13px] leading-tight opacity-80">${t}</span>
+      <span className="flex items-baseline gap-1"><span className="text-[13px] opacity-80">Bs.</span><input id=${'tasa-' + k} type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done" ref=${ref} aria-label=${t}
+        value=${ed === null ? fmt(S.tasas[k], 2) : ed} onFocus=${e => { setEd(aTexto(S.tasas[k])); const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, 99); } catch (x) { /* iOS viejo */ } }, 30); }}
+        onChange=${e => setEd(e.target.value.replace(/[^\d.,]/g, ''))} onBlur=${listo} onKeyDown=${e => e.key === 'Enter' && e.target.blur()} className="cifra w-full min-w-0 bg-transparent text-[18px] font-semibold outline-none"/></span>
+    </label>`;
+  };
+  const Cabecera = () => {
+    const { S, ponerTasa, real } = useApp(), al = S.tasas.fecha === real, br = S.tasas.compra / S.tasas.bcv - 1;
+    return html`<header className="arriba-seguro sticky top-0 z-30 bg-asfalto text-white"><div className="mx-auto max-w-[480px] px-4 pb-2.5">
+      <div className="flex items-stretch gap-2"><${TasaRapida} k="bcv" t="Tasa BCV hoy"/><${TasaRapida} k="compra" t="Compra divisa hoy"/></div>
+      <div className="flex min-h-[26px] items-center justify-between gap-2 pt-1.5 text-[13px]"><span className="opacity-80">Brecha ${pct(br)}</span>
+      ${al ? html`<span className="opacity-80">Tasas al día</span>` : html`<button type="button" onClick=${() => ponerTasa({})} className="-my-2.5 min-h-[44px] font-semibold text-[#ffd76a]">${S.tasas.fecha ? `Son del ${fechaC(S.tasas.fecha)}` : 'De referencia'} · confirmar</button>`}</div>
+    </div></header>`;
+  };
+
+  const NavPer = ({ claro }) => {
+    const { per, setPer, minPer } = useApp(), b = 'grid h-[44px] w-[44px] place-items-center rounded-full active:opacity-50 disabled:opacity-25';
+    return html`<div className=${'flex items-center justify-between ' + (claro ? '' : '')}><button type="button" aria-label="Quincena anterior" disabled=${per <= minPer} onClick=${() => setPer(M.perMas(per, -1))} className=${b + ' -ml-3'}><${Icono} n="ChevronLeft"/></button><span className="text-[17px] font-semibold">${perNom(per)}</span><button type="button" aria-label="Quincena siguiente" onClick=${() => setPer(M.perMas(per, 1))} className=${b + ' -mr-3'}><${Icono} n="ChevronRight"/></button></div>`;
+  };
+  const NavMes = () => {
+    const { per, setPer, minPer } = useApp(), mes = per.slice(0, 7), b = 'grid h-[44px] w-[44px] place-items-center rounded-full text-azultxt active:opacity-50 disabled:opacity-25';
+    return html`<div className="flex items-center justify-between rounded-2xl bg-tarjeta px-1"><button type="button" aria-label="Mes anterior" disabled=${mes <= minPer.slice(0, 7)} onClick=${() => { const p = M.perMas(per, -2); setPer(p < minPer ? minPer : p); }} className=${b}><${Icono} n="ChevronLeft"/></button><span className="text-[17px] font-semibold">${Cap(mesNom(mes))}</span><button type="button" aria-label="Mes siguiente" onClick=${() => setPer(M.perMas(per, 2))} className=${b}><${Icono} n="ChevronRight"/></button></div>`;
+  };
+
+  /* ============ 1 · INICIO / GUARDIÁN ============ */
+  const Semaforo = ({ e }) => {
+    const luz = [['rojo', 30, '#ff4a3d'], ['ambar', 76, '#ffc51f'], ['verde', 122, '#37e08a']];
+    return html`<svg width="68" height="152" viewBox="0 0 68 152" role="img" aria-label=${'Semáforo en ' + e} className="shrink-0"><rect x="1" y="1" width="66" height="150" rx="22" fill="#15181c"/><rect x="5" y="5" width="58" height="142" rx="18" fill="none" stroke="#343a42" strokeWidth="1.5"/>${luz.map(([k, y, c]) => html`<g key=${k}><circle cx="34" cy=${y} r="19" fill=${k === e ? c : '#282d34'}/><path d=${`M21 ${y - 6}a14 14 0 0 1 26 0`} fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity=${k === e ? 0.75 : 0.08}/></g>`)}</svg>`;
+  };
+  const Guardian = () => {
+    const { S, R, per, hoy, real, irA } = useApp(), t = S.tasas.bcv, activa = per === M.perDe(hoy), campo = { verde: 'bg-verde text-white', ambar: 'bg-ambar text-[#231a00]', rojo: 'bg-rojo text-white' }[R.estado];
+    const frase = !R.ing.total && !R.exceso ? 'Faltan tus cobros' : { verde: 'Tienes luz verde', ambar: 'Luz amarilla: queda poco', rojo: R.exceso > 0 ? 'Luz roja: te pasaste' : 'Tu plan no deja margen' }[R.estado];
+    return html`<div className=${campo}><div className="mx-auto max-w-[480px] px-4 pb-6 pt-1">
+      <${NavPer} claro/>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <div className="min-w-0"><p className="text-[17px] font-semibold">${frase}</p>
+          <p className="pt-2 text-[15px] opacity-90">${R.exceso > 0 ? 'Exceso de la quincena' : 'Saldo libre que queda'}</p>
+          <p className="cifra text-[clamp(38px,13vw,54px)] font-bold leading-none" data-prueba="saldo">${usd(R.exceso > 0 ? R.exceso : R.saldo)}</p>
+          <p className="cifra pt-1.5 text-[17px] opacity-90">BCV · ${bs((R.exceso > 0 ? R.exceso : R.saldo) * t)}</p></div>
+        <${Semaforo} e=${R.estado}/>
+      </div>
+      <div className="relative mt-5 h-3 rounded-full bg-black/25" role="img" aria-label=${`Usado ${pct(Math.min(R.pct, 9.99))} del tope`}><div className="h-full rounded-full bg-current" style=${{ width: Math.min(100, R.pct * 100) + '%' }}></div><i className="absolute -inset-y-1 left-[80%] w-0.5 bg-current opacity-60"></i></div>
+      <p className="flex justify-between gap-2 pt-2 text-[14px] opacity-90"><span>Usado ${usd(R.usado)} (${pct(Math.min(R.pct, 9.99))})</span><span>Tope ${usd(R.tope)}</span></p>
+      <div className="mt-4 grid grid-cols-2 gap-4 border-t pt-4" style=${{ borderColor: 'rgb(127 127 127 / .45)' }}>
+        <div><p className="text-[14px] opacity-90">${activa ? 'Tope diario sugerido hoy' : R.quedan ? 'Tope diario previsto' : 'Quincena cerrada'}</p><p className="cifra text-[24px] font-bold leading-tight" data-prueba="diario">${usd(R.diario)}</p><p className="cifra text-[14px] opacity-90">${bs(R.diario * t)}</p></div>
+        <div><p className="text-[14px] opacity-90">${activa ? 'Hoy llevas' : 'Días de la quincena'}</p><p className="cifra text-[24px] font-bold leading-tight">${activa ? usd(R.gastadoHoy) : M.dias(R.ini, R.fin) + 1}</p><p className="text-[14px] opacity-90">${R.quedan ? `${R.quedan} ${R.quedan === 1 ? 'día' : 'días'} por delante` : 'Terminada'}</p></div>
+      </div>
+      ${real < S.cfg.inicio && html`<p className="pt-4 text-[14px] leading-snug opacity-90">Tu plan arranca el ${fechaL(S.cfg.inicio)}: faltan ${M.dias(real, S.cfg.inicio)} días. Esto es lo previsto para esa quincena.</p>`}
+    </div></div>`;
+  };
+  const AlertaInvasion = () => {
+    const { S, R, hoy, E } = useApp(); if (!(R.exceso > 0)) return null;
+    const s = M.semanasAtraso(S, hoy, R.exceso), m = E.metas.find(x => !x.lista);
+    const L = ({ n, t, children }) => html`<li className="flex gap-3"><${Icono} n=${n} c="mt-0.5"/><p className="leading-snug"><strong className="block">${t}</strong>${children}</p></li>`;
+    return html`<section role="alert" data-prueba="alerta" className="rounded-[20px] border-2 border-rojo bg-rojosuave p-4 text-rojotxt"><ul className="space-y-3.5">
+      <${L} n="TriangleAlert" t="Sobregasto Quincenal">Te excediste por ${usd(R.exceso)} (${bs(R.exceso * S.tasas.bcv)}).<//>
+      <${L} n="ShieldAlert" t="Invasión de Fondos">Estás tocando el dinero reservado para comprar divisas.<//>
+      <${L} n="Clock" t=${`Atraso en Metas ${hoy.slice(0, 4)}`}>Este exceso retrasa tu meta más cercana${m ? ` (${m.nombre})` : ''} en aprox. ${M.textoAtraso(s)}.<//>
+    </ul></section>`;
+  };
+  const Preparar = () => {
+    const { S, irA, abrir, ponerTasa, cambiar } = useApp();
+    const pasos = [[!!S.tasas.fecha, 'Confirma las tasas de hoy', 'Arriba, en la barra oscura', () => document.getElementById('tasa-bcv').focus()],
+      [S.plantillas.some(p => p.activa && p.usd > 0) || S.ingresos.length > 0, 'Escribe cuánto cobras', 'Sin tus cobros no hay tope que calcular', () => irA('ingresos')],
+      [S.cfg.presupuestoListo, 'Ajusta tu presupuesto', 'Los montos que ves son de arranque', () => { cambiar(d => { d.cfg.presupuestoListo = true; }); irA('gastos'); }],
+      [S.metas.length > 0, 'Crea tu primera meta', 'Para medir atrasos y fechas', () => { irA('metas'); abrir('meta', {}); }]];
+    if (pasos.every(p => p[0])) return null;
+    return html`<${Tarjeta} c="!py-2"><h2 className="pt-2 text-[17px] font-semibold">Termina de prepararla</h2><ul>${pasos.map(([ok, t, s, f]) => html`<li key=${t} className="border-b border-linea last:border-0"><button type="button" disabled=${ok} onClick=${f} className="flex min-h-[56px] w-full items-center gap-3 py-2 text-left"><span className=${ok ? 'text-verdetxt' : 'text-suave'}><${Icono} n=${ok ? 'CircleCheck' : 'Circle'} t=${24}/></span><span className="flex-1 leading-tight"><span className=${ok ? 'text-suave line-through' : 'font-medium'}>${t}</span>${!ok && html`<span className="block pt-0.5 text-[14px] text-suave">${s}</span>`}</span>${!ok && html`<${Icono} n="ChevronRight" c="text-suave" t=${20}/>`}</button></li>`)}</ul><//>`;
+  };
+  const Inicio = () => {
+    const { S, R, hoy, E, irA, abrir, per } = useApp(), d = M.deudaCashea(S), cs = M.cuotaSegura(S, hoy, hoy), m = E.metas.find(x => !x.lista);
+    const mov = [...S.gastos.map(g => ({ f: g.fecha, id: g.id, k: 'gasto', o: g })), ...S.ingresos.map(g => ({ f: g.fecha, id: g.id, k: 'ingreso', o: g })), ...S.compras.map(g => ({ f: g.fecha, id: g.id, k: 'compra', o: g }))].sort((a, b) => b.f.localeCompare(a.f) || b.id.localeCompare(a.id)).slice(0, 5);
+    return html`<${Guardian}/><div className="mx-auto max-w-[480px] space-y-3 px-4 pt-4">
+      <${AlertaInvasion}/>
+      ${R.bruto < 0 && R.ing.total > 0 && html`<${Tarjeta} c="!bg-ambarsuave text-ambartxt"><p className="leading-snug"><strong>Tu plan no cuadra.</strong> Los gastos fijos y el ahorro superan tus ingresos de la quincena por ${usd(-R.bruto)} BCV. Baja uno de los dos en Ajustes o en Gastos.</p><//>`}
+      <${Preparar}/>
+      <${Tarjeta}><h2 className="pb-1 text-[17px] font-semibold">De dónde sale tu tope</h2><div className="divide-y divide-linea">
+        <${Fila} a="Ingresos de la quincena" b=${usd(R.ing.total)} sub=${R.ing.pendiente > 0 ? `Recibido ${usd(R.ing.real)}, por cobrar ${usd(R.ing.pendiente)}` : 'Todo recibido'}/>
+        <${Fila} a="Gastos fijos asignados" b=${'− ' + usd(R.fijos.reserva)}/>
+        <${Fila} a="Ahorro para metas" b=${'− ' + usd(R.ahorro)} sub=${R.comprado > 0 ? `Ya convertiste ${usd(R.comprado)} en divisas` : `Equivale a ${usd((R.ahorro * S.tasas.bcv) / S.tasas.compra)} reales`}/>
+        <${Fila} a="Tope máximo de gasto libre" b=${usd(R.tope)} fuerte/>
+        <${Fila} a="Gastos libres" b=${'− ' + usd(R.gastos)}/>
+        <${Fila} a="Cashea" b=${'− ' + usd(R.cuotas + R.iniciales)} sub=${R.iniciales > 0 ? `Cuotas ${usd(R.cuotas)}, iniciales ${usd(R.iniciales)}` : null}/>
+        ${R.extra > 0 && html`<${Fila} a="Divisas compradas de más" b=${'− ' + usd(R.extra)}/>`}
+        <${Fila} a=${R.exceso > 0 ? 'Exceso' : 'Saldo libre'} b=${usd(R.exceso > 0 ? -R.exceso : R.saldo)} fuerte tono=${R.exceso > 0 ? 'rojo' : 'verde'}/>
+      </div><//>
+      <button type="button" onClick=${() => irA('gastos', 'cashea')} className="block w-full text-left active:opacity-70"><${Tarjeta}><div className="flex items-center justify-between gap-2"><h2 className="text-[17px] font-semibold">Cashea</h2><${Ficha} tono=${d.activas ? 'ambar' : 'verde'} icono=${d.activas ? 'CreditCard' : 'ShieldCheck'}>${d.activas ? `${d.activas} ${d.activas === 1 ? 'deuda activa' : 'deudas activas'}` : 'Estado: 0 Deudas Activas'}<//></div>
+        <p className="pt-2 leading-snug text-suave">${cs.bloqueado ? 'Hoy no tienes margen para cuotas nuevas.' : html`Cuota máxima segura si compras hoy: <strong className="text-tinta">${usd(cs.cuota)}</strong>`}</p><//></button>
+      ${m && html`<button type="button" onClick=${() => irA('metas', 'metas')} className="block w-full text-left active:opacity-70"><${Tarjeta}><div className="flex items-baseline justify-between gap-2"><h2 className="truncate text-[17px] font-semibold">${m.nombre}</h2><span className="shrink-0 text-[15px] text-suave">Tu meta más cercana</span></div><div className="py-2.5"><${Barra} v=${m.avance} tono="verde"/></div><p className="text-suave">Faltan <strong className="text-tinta">${usd(m.falta)} reales</strong>${m.est ? `, llegarías el ${fechaL(m.est)}` : ''}</p><//></button>`}
+      ${mov.length > 0 && html`<${Sub}>Últimos movimientos<//><${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${mov.map(x => html`<${Movimiento} key=${x.id} ...${x}/>`)}</ul><//>`}
+    </div>
+    <div className="pointer-events-none fixed inset-x-0 z-20 mx-auto flex max-w-[480px] justify-end px-4 sobre-barra"><button type="button" id="btn-registrar" onClick=${() => abrir('gasto', {})} className="pointer-events-auto inline-flex h-[56px] items-center gap-2 rounded-full bg-azul px-5 text-[18px] font-semibold text-sobreazul shadow-lg active:opacity-80"><${Icono} n="Plus" t=${24} g=${2.5}/>Registrar</button></div>`;
+  };
+  const Movimiento = ({ k, o }) => {
+    const { S, abrir } = useApp(), c = S.cats.find(x => x.id === o.cat);
+    const v = k === 'gasto' ? { i: (c && c.icono) || 'Tag', t: o.nota || (c ? c.nombre : 'Sin categoría'), s: `${fechaC(o.fecha)} · ${o.moneda === 'div' ? `${usd(o.monto)} en divisas` : bs(M.bsGasto(o))}`, m: '− ' + usd(M.usdGasto(o)) }
+      : k === 'ingreso' ? { i: 'Landmark', t: o.concepto, s: `${fechaC(o.fecha)} · ${bs(o.usd * o.tasa)}`, m: '+ ' + usd(o.usd) }
+        : { i: 'CircleDollarSign', t: 'Compra de divisas', s: `${fechaC(o.fecha)} · ${bs(o.bs)} a ${fmt(o.tasa, 2)}`, m: '+ ' + usd(o.bs / o.tasa) };
+    return html`<li><button type="button" onClick=${() => abrir(k, o)} className="flex min-h-[60px] w-full items-center gap-3 py-2 text-left active:opacity-60"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-campo text-suave"><${Icono} n=${v.i} t=${20}/></span><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-medium">${v.t}</span><span className="block pt-0.5 text-[14px] text-suave">${v.s}</span></span><span className="shrink-0 text-right leading-tight"><span className=${'cifra block font-semibold ' + (k === 'gasto' ? '' : 'text-verdetxt')}>${v.m}</span><span className="block text-[13px] text-suave">${k === 'compra' ? 'reales' : 'BCV'}</span></span></button></li>`;
+  };
+
+  /* ============ 2 · INGRESOS BCV ============ */
+  const Ingresos = () => {
+    const { S, per, abrir, cambiar } = useApp(), mes = per.slice(0, 7), I = M.mesIngresos(S, mes);
+    const otros = [...new Set(S.ingresos.map(i => i.fecha.slice(0, 7)))].filter(m => m !== mes).sort().reverse();
+    return html`<div className="mx-auto max-w-[480px] px-4"><${TituloTab}>Ingresos<//><${NavMes}/>
+      <${Tarjeta} c="mt-3"><p className="text-[15px] text-suave">Recibido en ${MESES[+mes.slice(5) - 1]}</p><p className="cifra pt-1 text-[34px] font-bold leading-none" data-prueba="total-bs">${bs(I.bs)}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-linea pt-3"><div><p className="text-[14px] text-suave">Equivalente BCV</p><p className="cifra text-[20px] font-semibold">${usd(I.usd)}</p></div><div><p className="text-[14px] text-suave">Tasa promedio</p><p className="cifra text-[20px] font-semibold">${I.tasa ? fmt(I.tasa, 2) : 'Sin cobros'}</p></div></div><//>
+      <${Sub} der=${html`<${Mini} icono="Plus" onClick=${() => abrir('plantilla', {})}>Agregar<//>`}>Cobros recurrentes<//>
+      <div className="space-y-3">${S.plantillas.map(p => {
+        const cob = S.ingresos.find(i => i.pl === p.id && i.per.slice(0, 7) === mes), f = `${mes}-${String(Math.min(p.dia, M.finMes(mes))).padStart(2, '0')}`;
+        return html`<${Tarjeta} key=${p.id} c=${p.activa ? '' : 'opacity-60'}><div className="flex items-start gap-2"><button type="button" onClick=${() => abrir('plantilla', p)} className="min-w-0 flex-1 text-left active:opacity-60"><span className="block font-semibold leading-snug">${p.nombre}</span><span className="block pt-0.5 text-[14px] text-suave">Día ${p.dia}, cuenta para la quincena ${p.q}</span></button><${Interruptor} v=${p.activa} etiqueta=${'Activar ' + p.nombre} on=${v => cambiar(d => { d.plantillas.find(x => x.id === p.id).activa = v; })}/></div>
+          <div className="flex items-end justify-between gap-3 pt-2"><p className="leading-tight"><span className="cifra text-[22px] font-bold">${usd(cob ? cob.usd : p.usd)}</span> <span className="text-[14px] text-suave">BCV</span><span className="cifra block text-[15px] text-suave">${bs(cob ? cob.usd * cob.tasa : p.usd * S.tasas.bcv)}</span></p>
+          ${cob ? html`<button type="button" onClick=${() => abrir('ingreso', cob)} className="min-h-[44px]"><${Ficha} tono="verde" icono="Check">Cobrado el ${fechaC(cob.fecha)}<//></button>` : p.activa && html`<${Boton} tipo="suave" c="!min-h-[44px]" onClick=${() => abrir('ingreso', { nuevo: 1, pl: p.id, tipo: p.tipo, concepto: p.nombre, usd: p.usd, per: `${mes}-${p.q}`, fecha: f })}>Ya lo cobré<//>`}</div><//>`;
+      })}</div>
+      <${Sub} der=${html`<${Mini} icono="Plus" onClick=${() => abrir('ingreso', {})}>Otro ingreso<//>`}>Historial del mes<//>
+      ${I.lista.length ? html`<${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${I.lista.map(o => html`<li key=${o.id}><button type="button" onClick=${() => abrir('ingreso', o)} className="w-full py-3 text-left active:opacity-60"><span className="flex items-baseline justify-between gap-3"><span className="min-w-0 truncate font-medium">${o.concepto}</span><span className="cifra shrink-0 font-semibold">${bs2(o.usd * o.tasa)}</span></span><span className="flex justify-between gap-3 pt-0.5 text-[14px] text-suave"><span>${fechaC(o.fecha)}, ${o.tipo}</span><span className="cifra">${usd(o.usd)} × ${fmt(o.tasa, 2)}</span></span></button></li>`)}</ul><//>` : html`<${Tarjeta}><p className="leading-snug text-suave">Aún no hay cobros este mes. Toca «Ya lo cobré» cuando te paguen y se guarda con la tasa del día.</p><//>`}
+      ${otros.length > 0 && html`<${Sub}>Otros meses<//><div className="space-y-2">${otros.map(m => { const x = M.mesIngresos(S, m); return html`<details key=${m} className="rounded-[20px] bg-tarjeta px-4"><summary className="flex min-h-[56px] cursor-pointer items-center justify-between gap-2"><span className="font-medium">${Cap(mesNom(m))}</span><span className="flex items-center gap-1.5"><span className="cifra font-semibold">${usd(x.usd)}</span><${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></span></summary><div className="divide-y divide-linea border-t border-linea pb-2"><${Fila} a="Total Bs." b=${bs2(x.bs)}/><${Fila} a="Equivalente BCV" b=${usd(x.usd)}/><${Fila} a="Tasa promedio" b=${fmt(x.tasa, 2)}/></div></details>`; })}</div>`}
+    </div>`;
+  };
+
+  /* ============ 3 · GASTOS / CASHEA ============ */
+  const TIPOS = { fijo: 'Fijo', variable: 'Variable', eventual: 'Eventual' }, REP = { q1: 'Quincena 1', q2: 'Quincena 2', ambas: 'Mitad en cada quincena' };
+  const Gastos = () => {
+    const { S, per, abrir, sub, setSub } = useApp(), mes = per.slice(0, 7), [n, setN] = useState(20);
+    const lista = S.gastos.filter(g => g.fecha.slice(0, 7) === mes).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)), tot = M.suma(lista, M.usdGasto), pres = M.suma(S.cats, c => c.usd);
+    return html`<div className="mx-auto max-w-[480px] px-4"><${TituloTab}>${sub.gastos === 'cashea' ? 'Cashea' : 'Gastos'}<//>
+      <${Segmento} id="Sección" v=${sub.gastos} on=${v => setSub('gastos', v)} op=${[['gastos', 'Gastos'], ['cashea', 'Cashea']]}/>
+      ${sub.gastos === 'cashea' ? html`<${Cashea}/>` : html`<div className="pt-3"><${NavMes}/>
+      <${Tarjeta} c="mt-3"><p className="text-[15px] text-suave">Gastado de tu presupuesto de ${usd(pres)}</p><p className="cifra pb-3 pt-1 text-[34px] font-bold leading-none">${usd(tot)} <span className="text-[16px] font-normal text-suave">BCV · ${bs(tot * S.tasas.bcv)}</span></p><${Barra} v=${pres ? tot / pres : 0} tono=${tot > pres ? 'rojo' : tot > pres * 0.8 ? 'ambar' : 'azul'}/><${Boton} icono="Plus" c="mt-4 w-full" onClick=${() => abrir('gasto', {})}>Anotar gasto<//><//>
+      <${Sub} der=${html`<${Mini} icono="Plus" onClick=${() => abrir('cat', {})}>Agregar<//>`}>Presupuesto mensual<//>
+      <div className="space-y-3">${S.cats.map(c => { const g = M.gastoCat(S, c.id, mes + '-1') + M.gastoCat(S, c.id, mes + '-2'), v = c.usd ? g / c.usd : g ? 1.1 : 0;
+        return html`<button key=${c.id} type="button" onClick=${() => abrir('cat', c)} className="block w-full text-left active:opacity-70"><${Tarjeta}><div className="flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-campo"><${Icono} n=${c.icono} t=${20}/></span><span className="min-w-0 flex-1 leading-tight"><span className="block font-semibold">${c.nombre}</span><span className="block pt-0.5 text-[14px] text-suave">${TIPOS[c.tipo]}, ${REP[c.rep].toLowerCase()}</span></span><${Icono} n="ChevronRight" c="text-suave" t=${20}/></div><div className="pb-2 pt-3"><${Barra} v=${v} tono=${v > 1 ? 'rojo' : v >= 0.8 ? 'ambar' : 'azul'}/></div><p className="flex justify-between gap-2 text-[15px]"><span>${usd(g)} de ${usd(c.usd)}</span><span className=${v > 1 ? 'font-semibold text-rojotxt' : 'text-suave'}>${v > 1 ? `Pasado por ${usd(g - c.usd)}` : `Quedan ${usd(c.usd - g)}`}</span></p><//></button>`; })}</div>
+      <p className="px-1 pt-3 text-[14px] leading-snug text-suave">Los fijos se apartan antes de calcular tu tope. Los variables y eventuales salen del gasto libre.</p>
+      <${Sub}>Gastos del mes<//>${lista.length ? html`<${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${lista.slice(0, n).map(o => html`<${Movimiento} key=${o.id} k="gasto" o=${o}/>`)}</ul><//>${lista.length > n && html`<${Boton} tipo="suave" c="mt-3 w-full" onClick=${() => setN(n + 40)}>Ver ${Math.min(40, lista.length - n)} más<//>`}` : html`<${Tarjeta}><p className="text-suave">Sin gastos anotados en ${mesNom(mes)}.</p><//>`}</div>`}
+    </div>`;
+  };
+
+  const Cashea = () => {
+    const { S, hoy, abrir, cambiar } = useApp(), d = M.deudaCashea(S), cs = M.cuotaSegura(S, hoy, hoy), t = S.tasas.bcv;
+    const pend = M.pagosCashea(S).filter(p => p.n && !p.pag).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    return html`<div className="space-y-3 pt-3">
+      <${Tarjeta}><div className="flex flex-wrap items-center justify-between gap-2"><${Ficha} tono=${d.activas ? 'ambar' : 'verde'} icono=${d.activas ? 'CreditCard' : 'ShieldCheck'}>${d.activas ? `Estado: ${d.activas} ${d.activas === 1 ? 'Deuda Activa' : 'Deudas Activas'}` : 'Estado: 0 Deudas Activas'}<//><span className="cifra text-[15px] text-suave">Debes ${usd(d.usd)}</span></div>
+        <p className="pt-4 text-[15px] text-suave">Cuota Máxima Segura en Cashea</p><p className="cifra pt-1 text-[40px] font-bold leading-none" data-prueba="cuota-segura">${usd(cs.cuota)}</p><p className="cifra pt-1.5 text-suave">${bs(cs.cuota * t)} por cuota, si compras hoy</p>
+        <div className="mt-4 divide-y divide-linea border-t border-linea">${cs.det.map(x => html`<${Fila} key=${x.per} a=${perCorto(x.per)} sub=${`${S.cfg.casheaPct} % del tope de ${usd(x.tope)}${x.n > 1 ? `, caen ${x.n} cuotas` : ''}`} b=${html`<span className="block text-right">${usd(x.lim)}<span className="block text-[14px] text-suave">Comprometido ${usd(x.comprometido)}</span></span>`}/>`)}</div><//>
+      ${cs.bloqueado && html`<section role="alert" data-prueba="bloqueo" className="flex gap-3 rounded-[20px] bg-rojo p-4 text-white"><${Icono} n="Ban" t=${28}/><p className="font-semibold leading-snug">No puedes endeudarte en Cashea: cualquier cuota tocará tus fondos de ahorro y atrasará tus metas</p></section>`}
+      <${Simulador} bloqueado=${cs.bloqueado}/>
+      ${pend.length > 0 && html`<${Sub}>Próximas cuotas<//><${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${pend.slice(0, 9).map(p => html`<li key=${p.k.id + p.n} className="flex items-center gap-3 py-2.5"><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-medium">${p.k.tienda}</span><span className=${'block pt-0.5 text-[14px] ' + (p.fecha < hoy ? 'font-semibold text-rojotxt' : 'text-suave')}>${p.fecha < hoy ? 'Vencida el' : 'Cuota ' + p.n + ' de 3,'} ${fechaC(p.fecha)}</span></span><span className="text-right leading-tight"><span className="cifra block font-semibold">${usd(p.usd)}</span><span className="cifra block text-[13px] text-suave">${bs(p.usd * t)}</span></span><${Boton} tipo="suave" c="!min-h-[44px] !px-3 !text-[16px]" onClick=${() => cambiar(x => { x.cashea.find(k => k.id === p.k.id).cuotas[p.n - 1].pag = { fecha: hoyReal(), tasa: x.tasas.bcv }; }, 'Cuota pagada')}>Pagar<//></li>`)}</ul><//>`}
+      ${S.cashea.length > 0 && html`<${Sub}>Compras en Cashea<//><div className="space-y-3">${[...S.cashea].sort((a, b) => b.fecha.localeCompare(a.fecha)).map(k => { const pg = k.cuotas.filter(c => c.pag).length; return html`<button key=${k.id} type="button" onClick=${() => abrir('casheaDet', k)} className="block w-full text-left active:opacity-70"><${Tarjeta}><div className="flex items-baseline justify-between gap-2"><span className="min-w-0 truncate font-semibold">${k.tienda}</span><span className="cifra shrink-0 font-semibold">${usd(k.total)}</span></div><p className="pb-2.5 pt-1 text-[15px] text-suave">${fechaL(k.fecha)}, ${pg === 3 ? 'pagada completa' : `${pg} de 3 cuotas pagadas`}</p><${Barra} v=${pg / 3} tono=${pg === 3 ? 'verde' : 'azul'}/><//></button>`; })}</div>`}
+    </div>`;
+  };
+  const Simulador = ({ bloqueado }) => {
+    const { S, hoy, cambiar } = useApp(), [f, setF] = useState({ total: '', pct: '40', fecha: hoy, tienda: '' }), on = k => v => setF(x => ({ ...x, [k]: v })), t = S.tasas.bcv;
+    const total = leerNum(f.total), p = Math.min(100, leerNum(f.pct, true)), s = total > 0 ? M.simular(S, { total, pct: p, fecha: f.fecha }, hoy) : null;
+    const V = { si: ['bg-verde text-white', 'CircleCheck', 'Viable', 'Las cuotas caben en tu gasto libre sin tocar el ahorro.'], justo: ['bg-ambar text-[#231a00]', 'TriangleAlert', 'Viable, pero ajustada', ''], no: ['bg-rojo text-white', 'Ban', 'No la compres así', ''] };
+    if (s) {
+      V.justo[3] = s.pers.some(x => x.pasaLimite) ? `Superas el ${S.cfg.casheaPct} % del tope que puedes comprometer en cuotas.` : 'Te deja sin margen para la comida y demás gastos previstos.';
+      V.no[3] = s.exceso > 0 ? `Se pasa del tope por ${usd(s.exceso)} (${bs(s.exceso * t)}) y atrasaría tus metas aprox. ${M.textoAtraso(s.semanas)}.` : 'No queda margen libre en alguna de las quincenas.';
+    }
+    const v = s && V[s.veredicto];
+    const registrar = () => { const plan = M.planCashea(total, p, f.fecha); cambiar(d => { d.cashea.push({ id: M.id(), fecha: f.fecha, tienda: f.tienda.trim() || 'Compra en Cashea', total, pct: p, inicial: plan.inicial, tasa: M.tasaEn(d, f.fecha).bcv, cuotas: plan.cuotas }); }, 'Compra registrada. Las cuotas ya descuentan de tu tope'); setF({ total: '', pct: f.pct, fecha: hoy, tienda: '' }); };
+    return html`<${Tarjeta} c="space-y-4"><h2 className="text-[20px] font-semibold">Simulador Pre-Compra</h2>
+      <${Campo} t="Precio total" id="sim-total" nota=${total > 0 ? bs2(total * t) : null}><${Monto} id="sim-total" v=${f.total} on=${on('total')} suf="BCV"/><//>
+      <div className="grid grid-cols-2 gap-3"><${Campo} t="Inicial" id="sim-pct"><${Monto} id="sim-pct" pre="%" v=${f.pct} on=${on('pct')}/><//><${Campo} t="Fecha de compra" id="sim-fecha"><${Fecha} id="sim-fecha" v=${f.fecha} on=${on('fecha')}/><//></div>
+      ${s && html`<div className=${'flex gap-3 rounded-2xl p-3.5 ' + v[0]} data-prueba="veredicto" role="status"><${Icono} n=${v[1]} t=${26}/><p className="leading-snug"><strong className="block text-[18px]">${v[2]}</strong>${v[3]}</p></div>
+      <ol className="space-y-3">${s.pers.map(x => html`<li key=${x.per} className="rounded-2xl bg-campo p-3.5"><p className="flex justify-between gap-2 font-semibold"><span>${perNom(x.per)}</span></p><ul>${x.ev.map(e => html`<li key=${e.n} className="flex justify-between gap-2 pt-1.5"><span>${e.n ? 'Cuota ' + e.n : 'Inicial'} · ${fechaC(e.fecha)}</span><span className="cifra text-right">${usd(e.usd)} <span className="block text-[13px] text-suave">${bs(e.usd * t)}</span></span></li>`)}</ul><p className=${'mt-2 border-t border-linea pt-2 text-[15px] ' + (x.queda < 0 ? 'font-semibold text-rojotxt' : 'text-suave')}>${x.queda < 0 ? `Te faltarían ${usd(-x.queda)} en esta quincena` : `Te quedarían ${usd(x.queda)} libres`}</p></li>`)}</ol>
+      <${Campo} t="Tienda o producto" id="sim-tienda"><${Texto} id="sim-tienda" v=${f.tienda} on=${on('tienda')} placeholder="Ej. Nevera"/><//>
+      <${Boton} tipo=${s.veredicto === 'no' || bloqueado ? 'rojo' : 'azul'} c="w-full" onClick=${registrar}>${s.veredicto === 'no' || bloqueado ? 'Ya la compré, registrarla' : 'Registrar esta compra'}<//>`}
+      ${!s && html`<p className="text-[15px] leading-snug text-suave">Escribe el precio y verás la inicial, las 3 cuotas cada 14 días y si alcanza, antes de comprar.</p>`}<//>`;
+  };
+
+  /* ============ 4 · DIVISAS / METAS ============ */
+  const Metas = () => {
+    const { sub, setSub, hoy } = useApp();
+    return html`<div className="mx-auto max-w-[480px] px-4"><${TituloTab}>${{ metas: 'Metas ' + hoy.slice(0, 4), comprar: 'Comprar divisas', dividir: 'Dividir cobro' }[sub.metas]}<//><${Segmento} id="Sección" v=${sub.metas} on=${v => setSub('metas', v)} op=${[['metas', 'Metas'], ['comprar', 'Comprar'], ['dividir', 'Dividir']]}/><div className="pt-3">${sub.metas === 'metas' ? html`<${ListaMetas}/>` : sub.metas === 'comprar' ? html`<${Comprar}/>` : html`<${Dividir}/>`}</div></div>`;
+  };
+  const Pista = ({ m }) => {
+    const { hoy } = useApp(), a = hoy.slice(0, 4) + '-01-01', z = hoy.slice(0, 4) + '-12-31', L = Math.max(1, M.dias(a, z)), x = f => Math.max(0, Math.min(100, (M.dias(a, f) / L) * 100)), tarde = m.tarde > 0;
+    return html`<div className="pt-4" role="img" aria-label=${`Fecha meta ${fechaL(m.fecha)}${m.est ? `, estimada ${fechaL(m.est)}` : ''}`}><div className="relative mx-2 h-9"><div className="absolute inset-x-[-8px] top-4 h-2.5 rounded-full bg-asfalto"><div className="mx-2 mt-1 border-t-2 border-dashed border-white/60"></div></div>
+      <span className="absolute top-0 -translate-x-[3px] text-tinta" style=${{ left: x(m.fecha) + '%' }}><${Icono} n="Flag" t=${20} c="fill-current"/></span>
+      ${m.est && html`<span className=${`absolute top-[11px] h-5 w-5 -translate-x-1/2 rounded-full border-[3px] border-tarjeta ${tarde ? 'bg-rojo' : 'bg-verde'}`} style=${{ left: x(m.est) + '%' }}></span>`}</div>
+      <p className="flex justify-between text-[13px] text-suave"><span>Ene</span><span>Abr</span><span>Jul</span><span>Oct</span><span>Dic</span></p></div>`;
+  };
+  const ListaMetas = () => {
+    const { S, E, abrir, irA, cambiar, hoy } = useApp(), r = E.ritmo, libre = M.sinMeta(S), act = E.metas.filter(m => !m.lista), listas = E.metas.filter(m => m.lista), tot = M.suma(E.metas, m => m.saldo);
+    if (!E.metas.length) return html`<${Tarjeta} c="text-center"><span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-verde text-white"><${Icono} n="Flag" t=${30}/></span><h2 className="pt-4 text-[22px] font-bold leading-tight">¿A dónde quieres llegar?</h2><p className="pb-4 pt-2 leading-snug text-suave">Pon un monto en dólares reales y una fecha. La app calcula cuándo llegas con tu ritmo de ahorro.</p><div className="flex flex-wrap justify-center gap-2 pb-4">${['Fondo de emergencia', 'Teléfono', 'Vehículo', 'Viaje'].map(n => html`<button key=${n} type="button" onClick=${() => abrir('meta', { nombre: n })} className="min-h-[44px] rounded-full bg-campo px-4 active:opacity-60">${n}</button>`)}</div><${Boton} icono="Plus" c="w-full" onClick=${() => abrir('meta', {})}>Crear meta<//><//>`;
+    const corto = E.necesarioBCV > r.planBCV + 0.5;
+    return html`<div className="space-y-3">
+      <${Tarjeta}><p className="text-[15px] text-suave">Ahorrado en tus metas</p><p className="cifra pt-1 text-[34px] font-bold leading-none text-verdetxt">${usd(tot)} <span className="text-[16px] font-normal text-suave">reales</span></p><p className="pt-3 text-[15px] leading-snug text-suave">Ritmo: <strong className="text-tinta">${usd(r.porQ)} reales por quincena</strong>, ${r.base === 'plan' ? 'según tu plan' : `promedio de ${r.n === 1 ? 'tu última quincena' : `tus últimas ${r.n} quincenas`}`}.</p>
+        ${act.length > 0 && corto && html`<div className="mt-3 rounded-2xl bg-ambarsuave p-3.5 text-ambartxt"><p className="leading-snug">Para llegar a tiempo necesitas apartar ${usd(E.necesarioBCV)} BCV por quincena. Hoy apartas ${usd(r.planBCV)}.</p><button type="button" onClick=${() => irA('ajustes')} className="mt-1 min-h-[44px] font-semibold underline">Cambiar mi ahorro</button></div>`}<//>
+      ${libre > 0.004 && html`<${Tarjeta} c="flex items-center justify-between gap-3"><p className="leading-snug">Tienes <strong>${usd(libre)} reales</strong> sin meta asignada.</p>${act.length > 0 && html`<${Boton} tipo="suave" c="!min-h-[44px]" onClick=${() => cambiar(d => { M.repartir(d, libre).filter(a => a.meta).forEach(a => d.abonos.push({ id: M.id(), fecha: hoyReal(), meta: a.meta, usd: a.usd, libre: true })); }, 'Dólares asignados a tus metas')}>Asignar<//>`}<//>`}
+      <${Sub} der=${html`<${Mini} icono="Plus" onClick=${() => abrir('meta', {})}>Nueva<//>`}>Más cerca de cumplirse<//>
+      ${act.map((m, i) => html`<${Tarjeta} key=${m.id}><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="text-[19px] font-semibold leading-tight">${m.nombre}</h3><p className="pt-1 text-[14px] text-suave">Prioridad ${{ 1: 'alta', 2: 'media', 3: 'baja' }[m.prio]}</p></div><${Mini} icono="Pencil" onClick=${() => abrir('meta', m)}>Editar<//></div>
+        <p className="flex items-baseline justify-between gap-2 pb-2 pt-3"><span className="cifra text-[24px] font-bold">${usd(m.saldo)}</span><span className="text-suave">de ${usd(m.monto)} reales</span></p><${Barra} v=${m.avance} tono="verde"/>
+        <p className="pt-3 leading-snug">Faltan <strong>${usd(m.falta)} reales</strong> <span className="text-suave">(aprox. ${bs(m.falta * S.tasas.compra)})</span></p><${Pista} m=${m}/>
+        <p className="pt-2 text-[15px] leading-snug">${m.est ? html`Llegarías el <strong>${fechaL(m.est)}</strong>` : 'Sin compras de divisas no hay fecha estimada'}. <span className=${m.tarde > 0 ? 'font-semibold text-rojotxt' : 'text-verdetxt'}>${m.tarde > 0 ? (Number.isFinite(m.tarde) ? `${M.textoAtraso(m.tarde / 7)} tarde frente al ${fechaL(m.fecha)}` : `Tu fecha es el ${fechaL(m.fecha)}`) : `A tiempo para el ${fechaL(m.fecha)}`}</span></p>
+        <${Boton} tipo="suave" icono="Plus" c="mt-3 w-full" onClick=${() => abrir('abono', { meta: m.id })}>Abonar o retirar<//><//>`)}
+      ${!act.length && html`<${Tarjeta}><p className="text-suave">Todas tus metas están cumplidas. Crea la siguiente.</p><//>`}
+      ${listas.length > 0 && html`<${Sub}>Cumplidas<//>${listas.map(m => html`<button key=${m.id} type="button" onClick=${() => abrir('meta', m)} className="block w-full text-left"><${Tarjeta} c="flex items-center gap-3"><${Icono} n="CircleCheck" t=${26} c="text-verdetxt"/><span className="flex-1 font-semibold">${m.nombre}</span><span className="cifra">${usd(m.saldo)}</span><//></button>`)}`}
+    </div>`;
+  };
+
+  const FormCompra = ({ ini, onListo, ref2 }) => {
+    const { S, R, hoy, fechaDef } = useApp(), e = ini && ini.id, base = e ? { ...S, compras: S.compras.filter(c => c.id !== ini.id) } : S;
+    const [f, setF] = useState(() => ({ bs: e ? aTexto(ini.bs) : '', tasa: aTexto(e ? ini.tasa : S.tasas.compra), fecha: e ? ini.fecha : fechaDef, dest: e ? (ini.asig.length === 1 ? ini.asig[0].meta || 'sin' : 'auto') : 'auto' }));
+    const on = k => v => setF(x => ({ ...x, [k]: v })), b = leerNum(f.bs), t = leerNum(f.tasa, true), bcv = e && f.fecha === ini.fecha ? ini.bcv : M.tasaEn(S, f.fecha).bcv, u = t > 0 ? r2(b / t) : 0;
+    const asig = u > 0 ? M.repartir(base, u, f.dest === 'sin' ? '' : f.dest) : [], ok = b > 0 && t > 0;
+    ref2.current = { ok, dato: () => ({ id: e ? ini.id : M.id(), fecha: f.fecha, bs: b, tasa: t, bcv, asig }), limpiar: () => setF(x => ({ ...x, bs: '' })) };
+    const Rq = M.resumen(base, M.perDe(f.fecha), hoy), rec = r2(Math.max(0, Rq.ahorro - Rq.comprado) * bcv);
+    return html`<div className="space-y-4">
+      <${Campo} t="Bolívares destinados" id="cd-bs"><${Monto} id="cd-bs" pre="Bs." v=${f.bs} on=${on('bs')} grande/><//>
+      ${rec > 0 && !b && html`<button type="button" onClick=${() => on('bs')(aTexto(rec))} className="min-h-[44px] w-full rounded-2xl bg-verdesuave px-3 py-2 text-left leading-snug text-verdetxt">Usar lo que toca esta quincena: <strong>${bs(rec)}</strong></button>`}
+      <div className="grid grid-cols-2 gap-3"><${Campo} t="Tasa real de compra" id="cd-tasa"><${Monto} id="cd-tasa" pre="Bs." v=${f.tasa} on=${on('tasa')}/><//><${Campo} t="Fecha" id="cd-fecha"><${Fecha} id="cd-fecha" v=${f.fecha} on=${on('fecha')}/><//></div>
+      <${Campo} t="¿A qué meta va?" id="cd-dest"><${Elegir} id="cd-dest" v=${f.dest} on=${on('dest')} op=${[['auto', 'Repartir por prioridad'], ...S.metas.map(m => [m.id, m.nombre]), ['sin', 'Guardar sin meta']]}/><//>
+      ${ok && html`<div className="rounded-2xl bg-verde p-4 text-white"><p className="text-[15px] opacity-90">Dólares reales obtenidos</p><p className="cifra pt-1 text-[36px] font-bold leading-none" data-prueba="reales">${usd(u)}</p><p className="pt-3 leading-snug">Brecha frente al BCV: <strong>${pct(t / bcv - 1)}</strong>. Te costaron ${usd(b / bcv)} BCV.</p>${asig.length > 0 && html`<ul className="mt-3 border-t border-white/30 pt-2">${asig.map(a => html`<li key=${a.meta} className="flex justify-between gap-2 py-0.5"><span className="truncate">${(S.metas.find(m => m.id === a.meta) || { nombre: 'Sin meta asignada' }).nombre}</span><span className="cifra">+ ${usd(a.usd)}</span></li>`)}</ul>`}</div>`}
+    </div>`;
+  };
+  const Comprar = () => {
+    const { S, cambiar } = useApp(), r = useRef({}), [, pinta] = useState(0), tb = M.suma(S.compras, c => c.bs), tu = M.suma(S.compras, c => c.bs / c.tasa);
+    return html`<div className="space-y-3"><${Tarjeta} c="space-y-4"><${FormCompra} ref2=${r}/><${Boton} icono="Check" c="w-full" onClick=${() => { if (!r.current.ok) { document.getElementById('cd-bs').focus(); return; } const c = r.current.dato(); cambiar(d => { d.compras.push(c); }, `Sumaste ${usd(c.bs / c.tasa)} reales a tus ahorros`); r.current.limpiar(); }}>Guardar compra<//><//>
+      ${S.compras.length > 0 && html`<${Sub}>Compras hechas<//><${Tarjeta}><div className="grid grid-cols-2 gap-3"><div><p className="text-[14px] text-suave">Dólares reales</p><p className="cifra text-[22px] font-bold text-verdetxt">${usd(tu)}</p></div><div><p className="text-[14px] text-suave">Tasa promedio pagada</p><p className="cifra text-[22px] font-bold">${fmt(tb / tu, 2)}</p></div></div><//><${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${[...S.compras].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 40).map(o => html`<${Movimiento} key=${o.id} k="compra" o=${o}/>`)}</ul><//>`}</div>`;
+  };
+  const Dividir = () => {
+    const { S, per, hoy, irA } = useApp(), D = M.dividir(S, per, hoy), t = S.tasas, PARTES = [['fijos', 'Gastos Fijos', 'bg-suave'], ['divisas', 'Compra de Divisas', 'bg-verde'], ['libre', 'Margen Libre', 'bg-azul']];
+    return html`<div className="space-y-3"><${Tarjeta} c="!py-1"><${NavPer}/><//>
+      ${D.R.exceso > 0 && html`<${Tarjeta} c="!bg-rojosuave text-rojotxt"><p className="leading-snug">Ya te pasaste por ${usd(D.R.exceso)}. No uses más margen libre de esta quincena: lo que gastes sale de las divisas.</p><//>`}
+      ${D.falta > 0 && html`<${Tarjeta} c="!bg-ambarsuave text-ambartxt"><p className="leading-snug">Faltan ${usd(D.falta)} para cubrir fijos y ahorro con estos cobros.</p><//>`}
+      ${D.items.map(i => html`<${Tarjeta} key=${i.id}><div className="flex items-start justify-between gap-2"><div><h3 className="text-[18px] font-semibold leading-tight">${i.concepto}</h3><p className="pt-1 text-[14px] text-suave">${i.real ? 'Cobrado el' : 'Previsto para el'} ${fechaC(i.fecha)}</p></div><p className="text-right leading-tight"><span className="cifra block text-[20px] font-bold">${usd(i.usd)}</span><span className="cifra text-[14px] text-suave">${bs(i.usd * (i.tasa || t.bcv))}</span></p></div>
+        <div className="my-3 flex h-4 gap-0.5 overflow-hidden rounded-full">${PARTES.map(([k, , c]) => i[k] > 0 && html`<i key=${k} className=${'h-full ' + c} style=${{ flexGrow: i[k] }}></i>`)}</div>
+        <ul className="space-y-2">${PARTES.map(([k, n, c]) => i[k] > 0 && html`<li key=${k} className="flex items-start gap-2.5"><i className=${'mt-1.5 h-3 w-3 shrink-0 rounded-full ' + c}></i><span className="flex-1 leading-tight">${n}${k === 'divisas' && html`<span className="block pt-0.5 text-[14px] text-suave">Te da ${usd((i[k] * (i.tasa || t.bcv)) / t.compra)} reales</span>`}${k === 'libre' && i.tipo === 'Ticket' && html`<span className="block pt-0.5 text-[14px] text-suave">Úsalo primero para la comida</span>`}</span><span className="text-right leading-tight"><span className="cifra block font-semibold">${bs(i[k] * (i.tasa || t.bcv))}</span><span className="cifra text-[14px] text-suave">${usd(i[k])} · ${pct(i.usd ? i[k] / i.usd : 0)}</span></span></li>`)}</ul><//>`)}
+      ${!D.items.length && html`<${Tarjeta}><p className="text-suave">No hay cobros previstos en esta quincena.</p><//>`}
+      <p className="px-1 text-[14px] leading-snug text-suave">El primer cobro cubre los fijos pendientes. Lo demás aparta ${S.cfg.ahorroModo === 'pct' ? `el ${fmt(S.cfg.ahorroPct, 0)} % de la quincena` : 'tu ahorro fijo'} para divisas. Compra el mismo día del cobro, antes de que suba la tasa.</p>
+      <${Boton} icono="CircleDollarSign" c="w-full" onClick=${() => irA('metas', 'comprar')}>Registrar compra de divisas<//></div>`;
+  };
+
+  /* ============ 5 · AJUSTES / RESPALDO ============ */
+  const textoResumen = (S, R, E, hoy) => {
+    const t = S.tasas, d = M.deudaCashea(S), m = E.metas.filter(x => !x.lista).slice(0, 3);
+    return [`*Luz Verde* · ${perNom(R.per)}`, `Tasa BCV: Bs. ${fmt(t.bcv, 2)} | Compra: Bs. ${fmt(t.compra, 2)}`, '',
+      R.exceso > 0 ? `ROJO: exceso de ${usd(R.exceso)} (${bs(R.exceso * t.bcv)})` : `${{ verde: 'VERDE', ambar: 'ÁMBAR', rojo: 'ROJO' }[R.estado]}: quedan ${usd(R.saldo)} BCV (${bs(R.saldo * t.bcv)})`,
+      `Tope: ${usd(R.tope)} | Usado: ${usd(R.usado)} | Diario: ${usd(R.diario)}`, `Ingresos: ${usd(R.ing.total)} | Fijos: ${usd(R.fijos.reserva)} | Ahorro: ${usd(R.ahorro)}`,
+      `Cashea: ${d.activas ? `${d.activas} ${d.activas === 1 ? 'deuda activa' : 'deudas activas'}, debo ${usd(d.usd)}` : '0 deudas activas'}`, ...(m.length ? ['', 'Metas ($ reales):', ...m.map(x => `- ${x.nombre}: ${usd(x.saldo)} de ${usd(x.monto)}${x.est ? `, llega ${fechaL(x.est)}` : ''}`)] : [])].join('\n');
+  };
+  const Ajustes = () => {
+    const { S, cambiar, abrir, aviso, real, leerRespaldo } = useApp(), c = S.cfg, ref = useRef(null), pon = o => cambiar(d => Object.assign(d.cfg, o)), [q1, s1] = useState(aTexto(c.ahorroQ1)), [q2, s2] = useState(aTexto(c.ahorroQ2));
+    const nombre = `luz-verde-respaldo-${real}.json`;
+    const bajar = async () => {
+      const txt = JSON.stringify({ app: 'Luz Verde', exportado: new Date().toISOString(), ...S, cfg: { ...c, respaldo: real } }, null, 1), hecho = m => { pon({ respaldo: real }); aviso(m); };
+      const arch = (() => { try { return new File([txt], nombre, { type: 'application/json' }); } catch (e) { return null; } })();
+      if (descargasClaude) { try { await descargasClaude.save({ filename: nombre, data: new Blob([txt], { type: 'application/json' }) }); hecho('Respaldo guardado'); } catch (e) { if (e && e.code === 'declined') aviso('Respaldo cancelado'); else abrir('copia', { txt }); } return; }
+      if (window.self !== window.top) { abrir('copia', { txt }); return; }
+      if (esMovil && arch && navigator.canShare && navigator.canShare({ files: [arch] })) { try { await navigator.share({ files: [arch], title: nombre }); hecho('Respaldo listo'); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4e4); hecho('Respaldo descargado');
+    };
+    return html`<div className="mx-auto max-w-[480px] px-4"><${TituloTab}>Ajustes<//>
+      ${!guardaBien && html`<${Tarjeta} c="mb-3 !bg-ambarsuave text-ambartxt"><p className="leading-snug"><strong>Solo en memoria.</strong> Este visor no permite guardar en el teléfono: descarga un respaldo antes de cerrar.</p><//>`}
+      <${Tarjeta} c="space-y-3"><h2 className="text-[20px] font-semibold">Respaldo</h2>
+        <${Boton} icono="Download" c="w-full !min-h-[56px]" onClick=${bajar}>Descargar Respaldo JSON<//>
+        <${Boton} icono="Upload" tipo="suave" c="w-full !min-h-[56px]" onClick=${() => ref.current.click()}>Cargar Respaldo JSON<//><input ref=${ref} id="archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
+        <${Boton} icono="Share2" tipo="suave" c="w-full !min-h-[56px]" onClick=${() => abrir('compartir', {})}>Compartir Resumen<//>
+        <p className="text-[14px] leading-snug text-suave">${c.respaldo ? `Último respaldo: ${fechaL(c.respaldo)}.` : 'Aún no has hecho un respaldo.'} En iPhone elige «Guardar en Archivos» para dejarlo en iCloud Drive.</p><//>
+      <${Tarjeta} c="mt-3 space-y-4"><h2 className="text-[20px] font-semibold">Ahorro para metas</h2><${Segmento} id="Modo de ahorro" v=${c.ahorroModo} on=${v => pon({ ahorroModo: v })} op=${[['pct', '% del ingreso'], ['fijo', 'Monto fijo']]}/>
+        ${c.ahorroModo === 'pct' ? html`<div><label htmlFor="ah-pct" className="flex items-baseline justify-between"><span className="text-suave">De cada quincena</span><span className="cifra text-[24px] font-bold">${fmt(c.ahorroPct, 0)} %</span></label><input id="ah-pct" type="range" min="0" max="70" step="1" value=${c.ahorroPct} onChange=${e => pon({ ahorroPct: +e.target.value })} className="h-[44px] w-full accent-[var(--azul)]"/></div>` : html`<div className="grid grid-cols-2 gap-3"><${Campo} t="Quincena 1" id="ah-1"><${Monto} id="ah-1" v=${q1} on=${v => { s1(v); pon({ ahorroQ1: leerNum(v) }); }}/><//><${Campo} t="Quincena 2" id="ah-2"><${Monto} id="ah-2" v=${q2} on=${v => { s2(v); pon({ ahorroQ2: leerNum(v) }); }}/><//></div>`}
+        <p className="text-[14px] leading-snug text-suave">En $ BCV. Se resta antes de calcular tu gasto libre.</p><//>
+      <${Tarjeta} c="mt-3 space-y-2"><h2 className="text-[20px] font-semibold">Límite de Cashea</h2><label htmlFor="ca-pct" className="flex items-baseline justify-between"><span className="text-suave">Del tope libre quincenal</span><span className="cifra text-[24px] font-bold">${fmt(c.casheaPct, 0)} %</span></label><input id="ca-pct" type="range" min="40" max="50" step="1" value=${c.casheaPct} onChange=${e => pon({ casheaPct: +e.target.value })} className="h-[44px] w-full accent-[var(--azul)]"/><//>
+      <${Tarjeta} c="mt-3"><${Campo} t="Inicio del plan" id="aj-ini" nota="Antes de esta fecha, el Guardián muestra la primera quincena prevista."><${Fecha} id="aj-ini" v=${c.inicio} on=${v => pon({ inicio: v })}/><//><//>
+      <details className="mt-3 rounded-[20px] bg-tarjeta px-4"><summary className="flex min-h-[56px] cursor-pointer items-center justify-between font-semibold">Ponerla en tu teléfono<${Icono} n="ChevronDown" c="gira text-suave" t=${20}/></summary><ol className="list-decimal space-y-2 pb-4 pl-5 leading-snug text-suave"><li>En iPhone, abre la dirección web en Safari, toca Compartir y luego «Agregar a inicio».</li><li>En Android, ábrela en Chrome, toca el menú y luego «Instalar app».</li><li>Úsala siempre desde el ícono: en iPhone, el ícono y Safari guardan los datos por separado.</li><li>Si ya anotaste en el navegador, descarga el respaldo allí y cárgalo en el ícono.</li></ol></details>
+      <${Boton} icono="Share2" tipo="suave" c="mt-3 w-full" onClick=${() => abrir('compartir', { texto: 'Te comparto Luz Verde, una app gratis para saber cuánto puedes gastar cada quincena sin tocar tu ahorro. Funciona en iPhone y Android: ' + SITIO })}>Compartir la app con alguien<//>
+      <${Boton} tipo="rojo" icono="Trash2" c="mt-3 w-full" onClick=${() => abrir('borrar', {})}>Borrar todos los datos<//>
+      <p className="px-1 pt-4 text-[14px] leading-snug text-suave">Tus datos se quedan en este teléfono: la app no los envía a ningún servidor, y quien la reciba empieza con la suya vacía. Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea y del BCV.</p></div>`;
+  };
+
+  /* ============ HOJAS ============ */
+  const Borrar = ({ on }) => html`<${Boton} tipo="rojo" icono="Trash2" c="w-full" onClick=${on}>Eliminar<//>`;
+
+  const HojaGasto = ({ o }) => {
+    const { S, hoy, fechaDef, cambiar, cerrar, abrir } = useApp(), e = !!o.id;
+    const [f, setF] = useState(() => ({ monto: e ? aTexto(o.monto) : '', moneda: e ? o.moneda : 'bs', cat: e ? o.cat : (S.cats.find(c => c.tipo !== 'fijo') || S.cats[0] || {}).id || '', fecha: e ? o.fecha : fechaDef, nota: e ? o.nota : '' })), on = k => v => setF(x => ({ ...x, [k]: v }));
+    const n = leerNum(f.monto), t = e && f.fecha === o.fecha ? { bcv: o.tasa, compra: o.compra } : M.tasaEn(S, f.fecha), g = { id: e ? o.id : M.id(), fecha: f.fecha, cat: f.cat, nota: f.nota.trim(), moneda: f.moneda, monto: n, tasa: t.bcv, compra: t.compra };
+    const u = M.usdGasto(g), R = n > 0 ? M.resumen({ ...S, gastos: [...S.gastos.filter(x => x.id !== g.id), g] }, M.perDe(f.fecha), hoy) : null;
+    const guardarG = () => { cambiar(d => { const i = d.gastos.findIndex(x => x.id === g.id); if (i >= 0) d.gastos[i] = g; else d.gastos.push(g); }, R.exceso > 0 ? `Anotado. Te pasaste por ${usd(R.exceso)}` : `Anotado. Te quedan ${usd(R.saldo)} libres`); cerrar(); };
+    return html`<${Hoja} titulo=${e ? 'Editar gasto' : 'Registrar'} onGuardar=${guardarG} puede=${n > 0}>
+      ${!e && html`<${Segmento} id="Tipo de registro" v="gasto" on=${v => v === 'ingreso' && abrir('ingreso', {})} op=${[['gasto', 'Gasto'], ['ingreso', 'Ingreso']]}/>`}
+      <${Monto} id="ga-monto" etiqueta="Monto" foco grande pre=${f.moneda === 'bs' ? 'Bs.' : '$'} v=${f.monto} on=${on('monto')}/>
+      <${Segmento} id="Moneda" v=${f.moneda} on=${on('moneda')} op=${[['bs', 'Bs.'], ['bcv', '$ BCV'], ['div', 'Divisas']]}/>
+      <div role="group" aria-label="Categoría" className="grid grid-cols-2 gap-2">${S.cats.map(c => html`<button key=${c.id} type="button" aria-pressed=${f.cat === c.id} onClick=${() => on('cat')(c.id)} className=${`flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-1 text-left text-[15px] leading-tight ${f.cat === c.id ? 'bg-azul font-semibold text-sobreazul' : 'bg-campo'}`}><${Icono} n=${c.icono} t=${20}/><span className="min-w-0">${c.nombre}</span></button>`)}</div>
+      ${n > 0 && html`<div className="px-1 leading-snug" aria-live="polite"><p className="text-suave">${f.moneda === 'bs' ? html`${bs2(n)} son <strong className="text-tinta">${usd(u)} BCV</strong>` : f.moneda === 'bcv' ? html`Pagas <strong className="text-tinta">${bs2(u * t.bcv)}</strong>` : html`Reponer ${usd(n)} reales cuesta <strong className="text-tinta">${usd(u)} BCV</strong> (${bs(n * t.compra)})`}</p><p className=${R.exceso > 0 ? 'font-semibold text-rojotxt' : 'text-suave'}>${R.exceso > 0 ? `Con esto te pasas del tope por ${usd(R.exceso)}` : `Te quedarían ${usd(R.saldo)} libres en la ${perCorto(R.per)}`}</p></div>`}
+      <div className="grid grid-cols-2 gap-3"><${Campo} t="Fecha" id="ga-fecha"><${Fecha} id="ga-fecha" v=${f.fecha} on=${on('fecha')}/><//><${Campo} t="Nota (opcional)" id="ga-nota"><${Texto} id="ga-nota" v=${f.nota} on=${on('nota')}/><//></div>
+      <p className="px-1 text-[14px] text-suave">Tasa BCV usada: ${fmt(t.bcv, 2)}. Cuenta para la ${perNom(M.perDe(f.fecha)).toLowerCase()}.</p>
+      ${e && html`<${Borrar} on=${() => { cambiar(d => { d.gastos = d.gastos.filter(x => x.id !== o.id); }, 'Gasto eliminado'); cerrar(); }}/>`}<//>`;
+  };
+
+  const HojaIngreso = ({ o }) => {
+    const { S, hoy, real, fechaDef, cambiar, cerrar, abrir } = useApp(), e = !!o.id, [f, setF] = useState(() => { const fe = o.fecha && (e || o.fecha <= real) ? o.fecha : o.nuevo ? (M.perDe(real) === o.per ? real : o.fecha) : fechaDef; return { usd: aTexto(o.usd), fecha: fe, tasa: aTexto(e ? o.tasa : M.tasaEn(S, fe).bcv), tipo: o.tipo || 'Extra', concepto: o.concepto || '', per: o.per || M.perDe(fe) }; }), on = k => v => setF(x => ({ ...x, [k]: v }));
+    const n = leerNum(f.usd), t = leerNum(f.tasa, true), c = M.perDe(f.fecha), ops = [...new Set([M.perMas(c, -1), c, M.perMas(c, 1), f.per])].sort();
+    const guardarI = () => {
+      const i = { id: e ? o.id : M.id(), fecha: f.fecha, per: f.per, tipo: f.tipo, concepto: f.concepto.trim() || f.tipo, usd: n, tasa: t, pl: o.pl || null }, S2 = { ...S, ingresos: [...S.ingresos.filter(x => x.id !== i.id), i] }, d1 = M.dividir(S2, i.per, hoy).items.find(x => x.id === i.id);
+      cambiar(d => { const k = d.ingresos.findIndex(x => x.id === i.id); if (k >= 0) d.ingresos[k] = i; else d.ingresos.push(i); }, d1 && d1.divisas > 0 ? `Cobro anotado. Aparta ${bs(d1.divisas * t)} para divisas` : 'Cobro anotado'); cerrar();
+    };
+    return html`<${Hoja} titulo=${e ? 'Editar ingreso' : 'Registrar'} onGuardar=${guardarI} puede=${n > 0 && t > 0}>
+      ${!e && !o.nuevo && html`<${Segmento} id="Tipo de registro" v="ingreso" on=${v => v === 'gasto' && abrir('gasto', {})} op=${[['gasto', 'Gasto'], ['ingreso', 'Ingreso']]}/>`}
+      <${Monto} id="in-usd" etiqueta="Monto en dólares BCV" foco grande suf="BCV" v=${f.usd} on=${on('usd')}/>
+      ${n > 0 && t > 0 && html`<p className="cifra px-1 text-[17px]" aria-live="polite">Recibes <strong data-prueba="in-bs">${bs2(n * t)}</strong></p>`}
+      <${Opciones} etiqueta="Tipo" v=${f.tipo} on=${on('tipo')} op=${[['Sueldo', 'Sueldo'], ['Bono', 'Bono'], ['Ticket', 'Ticket'], ['Extra', 'Extra']]}/>
+      <${Campo} t="Concepto" id="in-con"><${Texto} id="in-con" v=${f.concepto} on=${on('concepto')} placeholder=${f.tipo}/><//>
+      <div className="grid grid-cols-2 gap-3"><${Campo} t="Tasa BCV del día" id="in-tasa"><${Monto} id="in-tasa" pre="Bs." v=${f.tasa} on=${on('tasa')}/><//><${Campo} t="Fecha" id="in-fecha"><${Fecha} id="in-fecha" v=${f.fecha} on=${v => setF(x => ({ ...x, fecha: v, per: o.pl ? x.per : M.perDe(v), tasa: e ? x.tasa : aTexto(M.tasaEn(S, v).bcv) }))}/><//></div>
+      <${Campo} t="Cuenta para" id="in-per"><${Elegir} id="in-per" v=${f.per} on=${on('per')} op=${ops.map(p => [p, perNom(p)])}/><//>
+      ${e && html`<${Borrar} on=${() => { cambiar(d => { d.ingresos = d.ingresos.filter(x => x.id !== o.id); }, 'Ingreso eliminado'); cerrar(); }}/>`}<//>`;
+  };
+
+  const HojaPlantilla = ({ o }) => {
+    const { S, cambiar, cerrar } = useApp(), e = !!o.id, [f, setF] = useState({ nombre: o.nombre || '', usd: aTexto(o.usd), dia: String(o.dia || 15), q: String(o.q || 1), tipo: o.tipo || 'Bono' }), on = k => v => setF(x => ({ ...x, [k]: v })), n = leerNum(f.usd), dia = Math.min(31, Math.max(1, Math.round(leerNum(f.dia)) || 1));
+    return html`<${Hoja} titulo=${e ? 'Editar cobro' : 'Nuevo cobro'} puede=${n > 0 && f.nombre.trim()} onGuardar=${() => { const p = { id: e ? o.id : M.id(), nombre: f.nombre.trim(), usd: n, dia, q: +f.q, tipo: f.tipo, activa: e ? o.activa : true }; cambiar(d => { const i = d.plantillas.findIndex(x => x.id === p.id); if (i >= 0) d.plantillas[i] = p; else d.plantillas.push(p); }, 'Cobro recurrente guardado'); cerrar(); }}>
+      <${Campo} t="Nombre" id="pl-nom"><${Texto} id="pl-nom" v=${f.nombre} on=${on('nombre')} placeholder="Ej. Bono de producción"/><//>
+      <div className="grid grid-cols-2 gap-3"><${Campo} t="Monto" id="pl-usd"><${Monto} id="pl-usd" suf="BCV" v=${f.usd} on=${on('usd')}/><//><${Campo} t="Día de pago" id="pl-dia"><${Monto} id="pl-dia" pre="Día" v=${f.dia} on=${on('dia')}/><//></div>
+      <${Opciones} etiqueta="Tipo" v=${f.tipo} on=${on('tipo')} op=${[['Sueldo', 'Sueldo'], ['Bono', 'Bono'], ['Ticket', 'Ticket'], ['Extra', 'Extra']]}/>
+      <${Campo} t="Cuenta como ingreso de" id="pl-q" nota="Si el pago del 15 lo usas para vivir la segunda mitad del mes, ponlo en la quincena 2."><${Segmento} id="Quincena" v=${f.q} on=${on('q')} op=${[['1', 'Quincena 1'], ['2', 'Quincena 2']]}/><//>
+      ${e && html`<${Borrar} on=${() => { cambiar(d => { d.plantillas = d.plantillas.filter(x => x.id !== o.id); }, 'Cobro recurrente eliminado'); cerrar(); }}/>`}<//>`;
+  };
+
+  const ICONOS = ['Wifi', 'Utensils', 'Fuel', 'Zap', 'House', 'Smartphone', 'HeartPulse', 'GraduationCap', 'Shirt', 'PawPrint', 'Bus', 'Tag'];
+  const HojaCat = ({ o }) => {
+    const { S, cambiar, cerrar } = useApp(), e = !!o.id, [f, setF] = useState({ nombre: o.nombre || '', usd: aTexto(o.usd), tipo: o.tipo || 'variable', rep: o.rep || 'ambas', icono: o.icono || 'Tag' }), on = k => v => setF(x => ({ ...x, [k]: v }));
+    return html`<${Hoja} titulo=${e ? 'Editar categoría' : 'Nueva categoría'} puede=${!!f.nombre.trim()} onGuardar=${() => { const c = { id: e ? o.id : M.id(), nombre: f.nombre.trim(), usd: leerNum(f.usd), tipo: f.tipo, rep: f.rep, icono: f.icono }; cambiar(d => { const i = d.cats.findIndex(x => x.id === c.id); if (i >= 0) d.cats[i] = c; else d.cats.push(c); d.cfg.presupuestoListo = true; }, 'Categoría guardada'); cerrar(); }}>
+      <${Campo} t="Nombre" id="ca-nom"><${Texto} id="ca-nom" v=${f.nombre} on=${on('nombre')} placeholder="Ej. Medicinas"/><//>
+      <${Campo} t="Presupuesto al mes" id="ca-usd" nota=${leerNum(f.usd) > 0 ? bs(leerNum(f.usd) * S.tasas.bcv) : null}><${Monto} id="ca-usd" suf="BCV" v=${f.usd} on=${on('usd')}/><//>
+      <${Campo} t="Tipo" id="ca-tipo" nota=${f.tipo === 'fijo' ? 'Se aparta antes de calcular el tope de gasto libre.' : 'Sale del gasto libre de la quincena.'}><${Segmento} id="Tipo" v=${f.tipo} on=${on('tipo')} op=${Object.entries(TIPOS)}/><//>
+      <${Campo} t="¿Cuándo se paga?" id="ca-rep"><${Elegir} id="ca-rep" v=${f.rep} on=${on('rep')} op=${Object.entries(REP)}/><//>
+      <div role="group" aria-label="Ícono" className="grid grid-cols-6 gap-2">${ICONOS.map(i => html`<button key=${i} type="button" aria-label=${i} aria-pressed=${f.icono === i} onClick=${() => on('icono')(i)} className=${`grid h-[48px] place-items-center rounded-2xl ${f.icono === i ? 'bg-azul text-sobreazul' : 'bg-campo'}`}><${Icono} n=${i}/></button>`)}</div>
+      ${e && html`<${Borrar} on=${() => { cambiar(d => { d.cats = d.cats.filter(x => x.id !== o.id); }, 'Categoría eliminada'); cerrar(); }}/>`}<//>`;
+  };
+
+  const HojaMeta = ({ o }) => {
+    const { S, hoy, cambiar, cerrar } = useApp(), e = !!o.id, m0 = e && S.metas.find(m => m.id === o.id), s0 = m0 ? M.saldoMeta(S, m0) : 0;
+    const [f, setF] = useState({ nombre: o.nombre || '', monto: aTexto(o.monto), saldo: aTexto(s0), fecha: o.fecha || hoy.slice(0, 4) + '-12-31', prio: String(o.prio || 2) }), on = k => v => setF(x => ({ ...x, [k]: v })), n = leerNum(f.monto);
+    return html`<${Hoja} titulo=${e ? 'Editar meta' : 'Nueva meta'} puede=${n > 0 && !!f.nombre.trim()} onGuardar=${() => { cambiar(d => { const x = d.metas.find(m => m.id === o.id), dat = { nombre: f.nombre.trim(), monto: n, fecha: f.fecha, prio: +f.prio }, sal = leerNum(f.saldo); if (x) { x.base = r2(x.base + sal - s0); Object.assign(x, dat); } else d.metas.push({ id: M.id(), base: sal, ...dat }); }, 'Meta guardada'); cerrar(); }}>
+      <${Campo} t="Nombre" id="me-nom"><${Texto} id="me-nom" v=${f.nombre} on=${on('nombre')} placeholder="Ej. Laptop"/><//>
+      <${Campo} t="Monto meta en $ reales" id="me-monto" nota=${n > 0 ? `Aprox. ${bs(n * S.tasas.compra)} a la tasa de compra de hoy` : null}><${Monto} id="me-monto" v=${f.monto} on=${on('monto')}/><//>
+      <${Campo} t="Ahorrado actual en $ reales" id="me-saldo"><${Monto} id="me-saldo" v=${f.saldo} on=${on('saldo')}/><//>
+      <${Campo} t="Fecha meta" id="me-fecha"><${Fecha} id="me-fecha" v=${f.fecha} on=${on('fecha')}/><//>
+      <${Campo} t="Prioridad" id="me-prio" nota="Las compras de divisas llenan primero las de prioridad alta."><${Segmento} id="Prioridad" v=${f.prio} on=${on('prio')} op=${[['1', 'Alta'], ['2', 'Media'], ['3', 'Baja']]}/><//>
+      ${e && html`<${Borrar} on=${() => { cambiar(d => { if (m0.base) d.abonos.push({ id: M.id(), fecha: hoyReal(), meta: '', usd: m0.base, libre: false }); d.metas = d.metas.filter(x => x.id !== o.id); }, s0 > 0 ? `Meta eliminada. ${usd(s0)} quedan sin meta` : 'Meta eliminada'); cerrar(); }}/>`}<//>`;
+  };
+  const HojaAbono = ({ o }) => {
+    const { S, cambiar, cerrar } = useApp(), m = S.metas.find(x => x.id === o.meta), s = M.saldoMeta(S, m), lib = Math.max(0, M.sinMeta(S)), [f, setF] = useState({ t: 'abonar', usd: '' }), n = leerNum(f.usd), ret = f.t === 'retirar', usaLib = f.t === 'libre', max = ret ? s : usaLib ? lib : Infinity, hist = S.abonos.filter(a => a.meta === m.id).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
+    return html`<${Hoja} titulo=${m.nombre} puede=${n > 0 && n <= max + 0.004} onGuardar=${() => { cambiar(d => { d.abonos.push({ id: M.id(), fecha: hoyReal(), meta: m.id, usd: ret ? -n : n, libre: usaLib }); }, ret ? `Retiraste ${usd(n)} reales` : `Abonaste ${usd(n)} reales`); cerrar(); }}>
+      <${Segmento} id="Movimiento" v=${f.t} on=${t => setF({ ...f, t })} op=${[['abonar', 'Abonar'], ...(lib > 0 ? [['libre', 'De sin meta']] : []), ['retirar', 'Retirar']]}/>
+      <${Monto} id="ab-usd" etiqueta="Dólares reales" foco grande suf="reales" v=${f.usd} on=${v => setF({ ...f, usd: v })}/>
+      <p className=${'px-1 leading-snug ' + (n > max ? 'font-semibold text-rojotxt' : 'text-suave')}>${n > max ? `Solo tienes ${usd(max)}.` : `Quedaría en ${usd(ret ? s - n : s + n)} de ${usd(m.monto)}.`} ${!ret && !usaLib && n <= max ? 'Úsalo para dólares que ya tenías. Si los compraste con bolívares, regístralos en Comprar.' : ''}</p>
+      ${hist.length > 0 && html`<${Tarjeta} c="!py-1"><ul className="divide-y divide-linea">${hist.map(a => html`<li key=${a.id} className="flex min-h-[52px] items-center justify-between gap-2"><span className="text-suave">${fechaL(a.fecha)}</span><span className="cifra ml-auto font-semibold">${a.usd < 0 ? '− ' : '+ '}${usd(Math.abs(a.usd))}</span><button type="button" aria-label="Eliminar abono" onClick=${() => cambiar(d => { d.abonos = d.abonos.filter(x => x.id !== a.id); }, 'Movimiento eliminado')} className="-mr-2 grid h-[44px] w-[44px] place-items-center text-rojotxt"><${Icono} n="Trash2" t=${20}/></button></li>`)}</ul><//>`}<//>`;
+  };
+  const HojaCompra = ({ o }) => {
+    const { cambiar, cerrar } = useApp(), r = useRef({});
+    return html`<${Hoja} titulo="Editar compra" onGuardar=${() => { if (!r.current.ok) return; const c = r.current.dato(); cambiar(d => { d.compras[d.compras.findIndex(x => x.id === o.id)] = c; }, 'Compra actualizada'); cerrar(); }}><${FormCompra} ini=${o} ref2=${r}/><${Borrar} on=${() => { cambiar(d => { d.compras = d.compras.filter(x => x.id !== o.id); }, 'Compra eliminada'); cerrar(); }}/><//>`;
+  };
+  const HojaCashea = ({ o }) => {
+    const { S, cambiar, cerrar, hoy } = useApp(), k = S.cashea.find(x => x.id === o.id); if (!k) return null;
+    return html`<${Hoja} titulo=${k.tienda}><${Tarjeta} c="!py-1"><div className="divide-y divide-linea"><${Fila} a="Precio total" b=${usd(k.total)} fuerte/><${Fila} a=${`Inicial (${fmt(k.pct, 0)} %)`} sub=${'Pagada el ' + fechaL(k.fecha)} b=${usd(k.inicial)}/>${k.cuotas.map((c, i) => html`<div key=${i} className="flex min-h-[60px] items-center gap-3 py-1"><span className="flex-1 leading-tight">Cuota ${i + 1} · ${usd(c.usd)}<span className=${'block pt-0.5 text-[14px] ' + (!c.pag && c.fecha < hoy ? 'font-semibold text-rojotxt' : 'text-suave')}>${c.pag ? `Pagada el ${fechaC(c.pag.fecha)}, ${bs(c.usd * c.pag.tasa)}` : `${c.fecha < hoy ? 'Venció' : 'Vence'} el ${fechaL(c.fecha)}`}</span></span><${Interruptor} v=${!!c.pag} etiqueta=${`Cuota ${i + 1} pagada`} on=${v => cambiar(d => { d.cashea.find(x => x.id === k.id).cuotas[i].pag = v ? { fecha: hoyReal(), tasa: d.tasas.bcv } : null; })}/></div>`)}</div><//><${Borrar} on=${() => { cambiar(d => { d.cashea = d.cashea.filter(x => x.id !== k.id); }, 'Compra de Cashea eliminada'); cerrar(); }}/><//>`;
+  };
+  const HojaCompartir = ({ o }) => {
+    const { S, R, E, hoy, aviso, cerrar } = useApp(), t = o.texto || textoResumen(S, R, E, hoy);
+    return html`<${Hoja} titulo=${o.texto ? 'Compartir la app' : 'Compartir resumen'}><pre className="whitespace-pre-wrap rounded-2xl bg-tarjeta p-4 font-sans text-[16px] leading-snug">${t}</pre>
+      ${navigator.share && window.self === window.top && html`<${Boton} icono="Share2" c="w-full" onClick=${async () => { try { await navigator.share({ text: t }); cerrar(); } catch (e) { /* cancelado */ } }}>Compartir<//>`}
+      <a href=${'https://wa.me/?text=' + encodeURIComponent(t)} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-verde px-4 text-[17px] font-semibold text-white active:opacity-70"><${Icono} n="MessageCircle" t=${20}/>Abrir en WhatsApp</a>
+      <${Boton} icono="Copy" tipo="suave" c="w-full" onClick=${async () => aviso((await copiar(t)) ? 'Texto copiado' : 'No se pudo copiar: mantén presionado el texto')}>Copiar texto<//><//>`;
+  };
+  const HojaCopia = ({ o }) => {
+    const { aviso } = useApp();
+    return html`<${Hoja} titulo="Respaldo como texto"><p className="leading-snug text-suave">Este visor no deja descargar archivos. Copia el texto y pégalo en Notas, o guárdalo en Archivos con extensión .json.</p><textarea id="copia" readOnly value=${o.txt} rows="7" onFocus=${e => e.target.select()} className="w-full rounded-2xl bg-campo p-3 text-[16px] text-tinta outline-none"></textarea><${Boton} icono="Copy" c="w-full" onClick=${async () => aviso((await copiar(o.txt)) ? 'Respaldo copiado' : 'Mantén presionado el texto para copiarlo')}>Copiar respaldo<//><//>`;
+  };
+  const HojaImportar = ({ o }) => {
+    const { reemplazar, cerrar } = useApp(), n = o.S;
+    return html`<${Hoja} titulo="Cargar respaldo"><p className="leading-snug">Vas a reemplazar los datos de este teléfono con <strong>${o.nombre}</strong>:</p><${Tarjeta} c="!py-1"><div className="divide-y divide-linea"><${Fila} a="Ingresos" b=${n.ingresos.length}/><${Fila} a="Gastos" b=${n.gastos.length}/><${Fila} a="Compras de divisas" b=${n.compras.length}/><${Fila} a="Compras en Cashea" b=${n.cashea.length}/><${Fila} a="Metas" b=${n.metas.length}/></div><//><${Boton} c="w-full" onClick=${() => { reemplazar(n, 'Respaldo cargado'); cerrar(); }}>Reemplazar mis datos<//><//>`;
+  };
+  const HojaBorrar = () => {
+    const { reemplazar, cerrar } = useApp();
+    return html`<${Hoja} titulo="Borrar todo"><p className="leading-snug">Se borran ingresos, gastos, cuotas, compras de divisas y metas de este teléfono. Descarga antes un respaldo si quieres conservarlos.</p><${Boton} tipo="rojo" icono="Trash2" c="w-full" onClick=${() => { reemplazar(nuevo(), 'Datos borrados'); cerrar(); }}>Borrar todo<//><//>`;
+  };
+  const HOJAS = { gasto: HojaGasto, ingreso: HojaIngreso, plantilla: HojaPlantilla, cat: HojaCat, meta: HojaMeta, abono: HojaAbono, compra: HojaCompra, casheaDet: HojaCashea, compartir: HojaCompartir, copia: HojaCopia, importar: HojaImportar, borrar: HojaBorrar };
+
+  /* ============ BIENVENIDA (primera vez) ============ */
+  const Bienvenida = () => {
+    const { S, hoy, cambiar, leerRespaldo } = useApp(), [n, setN] = useState(0), arch = useRef(null);
+    const [f, setF] = useState(() => ({ bcv: aTexto(S.tasas.bcv), compra: aTexto(S.tasas.compra), cob: Object.fromEntries(S.plantillas.map(p => [p.id, aTexto(p.usd)])), ah: S.cfg.ahorroPct, meta: '', monto: '', fecha: hoy.slice(0, 4) + '-12-31' })), on = k => v => setF(x => ({ ...x, [k]: v }));
+    const bcv = leerNum(f.bcv, true), compra = leerNum(f.compra, true), ir = k => { setN(k); scrollTo(0, 0); };
+    const aplicar = d => {
+      const h = hoyReal(); d.tasas = { bcv, compra, fecha: h }; d.hist[h] = { bcv, compra };
+      d.plantillas.forEach(p => { p.usd = leerNum(f.cob[p.id]); p.activa = p.usd > 0; });
+      d.cfg.ahorroPct = +f.ah; d.cfg.bienvenida = true;
+      if (f.meta.trim() && leerNum(f.monto) > 0) d.metas.push({ id: M.id(), nombre: f.meta.trim(), monto: leerNum(f.monto), base: 0, fecha: f.fecha, prio: 1 });
+      return d;
+    };
+    const total = M.suma(S.plantillas, p => leerNum(f.cob[p.id])), R = n === 3 && bcv > 0 && compra > 0 ? M.resumen(aplicar(JSON.parse(JSON.stringify(S))), M.perDe(hoy), hoy) : null;
+    if (!n) return html`<div className="flex min-h-screen flex-col bg-verde text-white"><div className="arriba-seguro mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pb-10">
+      <div className="flex flex-1 flex-col items-center justify-center py-8"><div className="origin-center scale-[1.35] py-10"><${Semaforo} e="verde"/></div></div>
+      <h1 className="text-[46px] font-bold leading-none tracking-tight">Luz Verde</h1><p className="pt-1 text-[19px] opacity-90">Tu guardián financiero</p>
+      <p className="pb-7 pt-5 text-[19px] leading-snug">Sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.</p>
+      <button type="button" id="bv-empezar" onClick=${() => ir(1)} className="min-h-[56px] w-full rounded-2xl bg-white text-[19px] font-semibold text-[#0b6e49] active:opacity-80">Empezar</button>
+      <button type="button" onClick=${() => arch.current.click()} className="mt-2 min-h-[48px] w-full text-[17px] font-semibold active:opacity-70">Ya tengo un respaldo</button><input ref=${arch} id="bv-archivo" type="file" accept=".json,application/json" onChange=${leerRespaldo} className="hidden"/>
+      <p className="pt-3 text-center text-[14px] opacity-90">Sin registro. Tus datos se quedan en tu teléfono.</p></div></div>`;
+    const puede = n !== 1 || (bcv > 0 && compra > 0);
+    return html`<form className="arriba-seguro mx-auto flex min-h-screen max-w-[480px] flex-col px-4" onSubmit=${e => { e.preventDefault(); if (!puede) return; if (n < 3) ir(n + 1); else cambiar(aplicar); }}>
+      <div className="flex items-center gap-3 py-2"><button type="button" aria-label="Volver" onClick=${() => ir(n - 1)} className="-ml-2 grid h-[44px] w-[44px] place-items-center text-azultxt"><${Icono} n="ChevronLeft" t=${26}/></button><div className="flex flex-1 gap-1.5" role="img" aria-label=${`Paso ${n} de 3`}>${[1, 2, 3].map(k => html`<i key=${k} className=${`h-1.5 flex-1 rounded-full ${k <= n ? 'bg-verde' : 'bg-gris'}`}></i>`)}</div><span className="w-[34px]"></span></div>
+      ${n === 1 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿A cuánto está el dólar hoy?</h1><p className="leading-snug text-suave">Las cambias cuando quieras en la barra de arriba. Las que ves son de referencia: revísalas.</p>
+        <${Campo} t="Tasa BCV" id="bv-bcv" nota="Con esta se calculan tus ingresos, gastos y Cashea."><${Monto} id="bv-bcv" pre="Bs." grande v=${f.bcv} on=${on('bcv')}/><//>
+        <${Campo} t="Tasa a la que compras divisas" id="bv-compra" nota=${bcv > 0 && compra > 0 ? `Brecha de ${pct(compra / bcv - 1)} frente al BCV.` : null}><${Monto} id="bv-compra" pre="Bs." grande v=${f.compra} on=${on('compra')}/><//></div>`}
+      ${n === 2 && html`<div className="space-y-4 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto cobras?</h1><p className="leading-snug text-suave">En dólares a tasa BCV. Deja vacío lo que no recibas; los nombres y los días se cambian luego en Ingresos.</p>
+        ${S.plantillas.map(p => html`<${Campo} key=${p.id} t=${`${p.nombre} (día ${p.dia})`} id=${'bv-' + p.id}><${Monto} id=${'bv-' + p.id} suf="BCV" v=${f.cob[p.id]} on=${v => setF(x => ({ ...x, cob: { ...x.cob, [p.id]: v } }))}/><//>`)}
+        <div className="flex items-baseline justify-between px-1 pt-1"><span className="text-suave">Total al mes</span><span className="text-right"><strong className="cifra text-[22px]">${usd(total)}</strong><span className="cifra block text-[15px] text-suave">${bs(total * bcv)}</span></span></div></div>`}
+      ${n === 3 && html`<div className="space-y-5 pt-4"><h1 className="text-[30px] font-bold leading-tight tracking-tight">¿Cuánto quieres ahorrar?</h1>
+        <div><label htmlFor="bv-ah" className="flex items-baseline justify-between"><span className="text-suave">De cada quincena</span><span className="cifra text-[28px] font-bold">${fmt(+f.ah, 0)} %</span></label><input id="bv-ah" type="range" min="0" max="70" step="1" value=${f.ah} onChange=${e => on('ah')(e.target.value)} className="h-[44px] w-full accent-[var(--azul)]"/></div>
+        <div className="space-y-3"><${Campo} t="¿Para qué ahorras? (opcional)" id="bv-meta"><${Texto} id="bv-meta" v=${f.meta} on=${on('meta')} placeholder="Ej. Fondo de emergencia"/><//>
+        <div className="grid grid-cols-2 gap-3"><${Campo} t="Monto en $ reales" id="bv-monto"><${Monto} id="bv-monto" v=${f.monto} on=${on('monto')}/><//><${Campo} t="Para cuándo" id="bv-fecha"><${Fecha} id="bv-fecha" v=${f.fecha} on=${on('fecha')}/><//></div></div>
+        ${R && R.ing.total > 0 && html`<div className="rounded-[20px] bg-verde p-4 text-white" data-prueba="bv-tope"><p className="leading-snug">En la ${perNom(R.per).toLowerCase()} tendrías luz verde para gastar</p><p className="cifra pt-1 text-[38px] font-bold leading-none">${usd(R.tope)}</p><p className="cifra pt-1.5 opacity-90">${bs(R.tope * bcv)}, con ${usd(R.ahorro)} apartados</p></div>`}</div>`}
+      <div className="mt-auto pb-8 pt-8"><button type="submit" id="bv-sigue" disabled=${!puede} className="min-h-[56px] w-full rounded-2xl bg-azul text-[19px] font-semibold text-sobreazul active:opacity-80 disabled:opacity-40">${n < 3 ? 'Continuar' : 'Ver mi semáforo'}</button></div>
+    </form>`;
+  };
+
+  /* ============ APP ============ */
+  const TABS = [['inicio', 'Guardián', 'ShieldCheck', Inicio], ['ingresos', 'Ingresos', 'Landmark', Ingresos], ['gastos', 'Gastos', 'ShoppingCart', Gastos], ['metas', 'Metas', 'Target', Metas], ['ajustes', 'Ajustes', 'Settings', Ajustes]];
+  const App = () => {
+    const [S, setS] = useState(cargar), [tab, setTab] = useState('inicio'), [sub, ponSub] = useState({ gastos: 'gastos', metas: 'metas' }), [hoja, setHoja] = useState(null), [toast, setToast] = useState(null), [real, setReal] = useState(hoyReal), vivo = useRef(S), reloj = useRef(0);
+    const hoy = real < S.cfg.inicio ? S.cfg.inicio : real, [perSel, setPer] = useState(null), per = perSel || M.perDe(hoy);
+    const minPer = useMemo(() => [M.perDe(S.cfg.inicio), ...S.gastos.map(g => M.perDe(g.fecha)), ...S.ingresos.map(i => i.per), ...S.compras.map(c => M.perDe(c.fecha))].sort()[0], [S]);
+    const aviso = useCallback((t, deshacer) => { clearTimeout(reloj.current); setToast({ t, deshacer }); reloj.current = setTimeout(() => setToast(null), deshacer ? 6000 : 3500); }, []);
+    const poner = S2 => { vivo.current = S2; guardar(S2); setS(S2); };
+    const cambiar = useCallback((fn, msg) => { const ant = vivo.current, d = JSON.parse(JSON.stringify(ant)); fn(d); poner(d); if (msg) aviso(msg, () => { poner(ant); setToast(null); }); }, []);
+    const reemplazar = (n, msg) => { const ant = vivo.current; try { localStorage.setItem(CLAVE_ANT, JSON.stringify(ant)); } catch (e) { /* sin espacio */ } setPer(null); poner(n); aviso(msg, () => { poner(ant); setToast(null); }); };
+    const ponerTasa = o => cambiar(d => { const f = hoyReal(); Object.assign(d.tasas, o, { fecha: f }); d.hist[f] = { bcv: d.tasas.bcv, compra: d.tasas.compra }; });
+    /* flushSync + focus dentro del toque: es lo que hace que iOS abra el teclado solo */
+    const abrir = (k, o) => { ReactDOM.flushSync(() => setHoja({ k, o, n: Date.now() })); const el = document.querySelector('[role=dialog] [data-foco]'); if (el && !(o && o.id)) el.focus({ preventScroll: true }); };
+    const leerRespaldo = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (!x || !Array.isArray(x.gastos) || !x.tasas) throw 0; const n = M.normalizar(x); n.cfg.bienvenida = true; abrir('importar', { S: n, nombre: f.name }); } catch (x) { aviso('Ese archivo no es un respaldo de Luz Verde'); } };
+    const cerrar = useCallback(() => setHoja(null), []), setSub = (t, v) => ponSub(s => ({ ...s, [t]: v })), irA = (t, s) => { setTab(t); if (s) setSub(t, s); scrollTo(0, 0); };
+    useEffect(() => {
+      const v = () => { if (!document.hidden) setReal(hoyReal()); }, st = e => { if (e.key === CLAVE && e.newValue) try { const n = M.normalizar(JSON.parse(e.newValue)); vivo.current = n; setS(n); } catch (x) { /* ignorar */ } };
+      const vv = window.visualViewport, kb = () => { const h = vv ? vv.height : innerHeight; document.documentElement.style.setProperty('--alto', h + 'px'); document.documentElement.style.setProperty('--teclado', Math.max(0, vv ? innerHeight - vv.height - vv.offsetTop : 0) + 'px'); };
+      document.addEventListener('visibilitychange', v); addEventListener('storage', st); const iv = setInterval(v, 60000); kb(); if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+      return () => { document.removeEventListener('visibilitychange', v); removeEventListener('storage', st); clearInterval(iv); if (vv) { vv.removeEventListener('resize', kb); vv.removeEventListener('scroll', kb); } };
+    }, []);
+    const R = useMemo(() => M.resumen(S, per, hoy), [S, per, hoy]), E = useMemo(() => M.estimar(S, hoy), [S, hoy]);
+    const fechaDef = per === M.perDe(hoy) ? hoy : M.rango(per)[0], Vista = TABS.find(t => t[0] === tab)[3], H = hoja && HOJAS[hoja.k];
+    const faltaResp = (S.gastos.length + S.ingresos.length > 5) && (!S.cfg.respaldo || M.dias(S.cfg.respaldo, real) > 14);
+    return html`<${Ctx.Provider} value=${{ S, R, E, per, setPer, minPer, hoy, real, fechaDef, cambiar, reemplazar, ponerTasa, abrir, cerrar, aviso, irA, sub, setSub, leerRespaldo }}>
+      ${!S.cfg.bienvenida ? html`<${Bienvenida}/>` : html`<${Cabecera}/><main className="bajo-seguro min-h-[70vh]"><${Vista}/></main>
+      <nav aria-label="Principal" className="barra-tabs fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-tarjeta"><div className="mx-auto grid max-w-[480px] grid-cols-5">${TABS.map(([k, t, i]) => html`<button key=${k} type="button" id=${'tab-' + k} aria-current=${tab === k ? 'page' : undefined} onClick=${() => irA(k)} className=${`relative flex h-[56px] flex-col items-center justify-center gap-0.5 active:opacity-60 ${tab === k ? 'text-azultxt' : 'text-suave'}`}><${Icono} n=${i} t=${25} g=${tab === k ? 2.4 : 1.9}/><span className="text-[12px] font-medium leading-none">${t}</span>${k === 'ajustes' && faltaResp && html`<i className="absolute right-[26%] top-1.5 h-2.5 w-2.5 rounded-full bg-rojo" title="Toca hacer un respaldo"></i>`}</button>`)}</div></nav>`}
+      ${H && html`<${H} key=${hoja.k + hoja.n} o=${hoja.o || {}}/>`}
+      ${toast && html`<div role="status" className="aviso pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-4"><div className="pointer-events-auto flex min-h-[52px] w-full max-w-[448px] items-center justify-between gap-3 rounded-2xl border border-linea bg-tarjeta px-4 py-2 text-tinta shadow-xl"><span className="leading-snug">${toast.t}</span>${toast.deshacer && html`<button type="button" onClick=${toast.deshacer} className="min-h-[44px] shrink-0 font-semibold text-azultxt">Deshacer</button>`}</div></div>`}
+    <//>`;
+  };
+  /* Si algo falla al dibujar, los datos siguen guardados y se pueden rescatar. */
+  class Red extends React.Component {
+    constructor(p) { super(p); this.state = { e: null }; }
+    static getDerivedStateFromError(e) { return { e }; }
+    render() {
+      if (!this.state.e) return this.props.children;
+      return html`<div className="mx-auto max-w-[480px] space-y-4 p-6 pt-20"><h1 className="text-[26px] font-bold">Algo falló en la pantalla</h1><p className="leading-snug text-suave">Tus datos siguen guardados. Copia el respaldo por seguridad y vuelve a abrir la app.</p><${Boton} c="w-full" onClick=${() => { try { copiar(localStorage.getItem(CLAVE) || ''); } catch (e) { /* sin acceso */ } }}>Copiar respaldo<//><${Boton} tipo="suave" c="w-full" onClick=${() => location.reload()}>Volver a abrir<//></div>`;
+    }
+  }
+  ReactDOM.createRoot(document.getElementById('raiz')).render(html`<${Red}><${App}/><//>`);
+}
+</script>
+
+<script>
+/* Carga las librerías por CDN con versión fija y huella de integridad; si un CDN falla, prueba el otro. */
+{
+  const J = 'https://cdn.jsdelivr.net/npm/', U = 'https://unpkg.com/', C = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  const LIBS = {
+    react: [[C + 'react/18.3.1/umd/react.production.min.js', J + 'react@18.3.1/umd/react.production.min.js'], 'sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z'],
+    dom: [[C + 'react-dom/18.3.1/umd/react-dom.production.min.js', J + 'react-dom@18.3.1/umd/react-dom.production.min.js'], 'sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1'],
+    htm: [[J + 'htm@3.1.1/dist/htm.umd.js', U + 'htm@3.1.1/dist/htm.umd.js'], 'sha384-toVdrLSMaw7Y55MowcKqkmFL/Ek6Sky62NOk0b5sDDZBu2wcoPyyQUt9unDVjXhL'],
+    lucide: [[J + 'lucide@0.468.0/dist/umd/lucide.min.js', U + 'lucide@0.468.0/dist/umd/lucide.min.js'], 'sha384-uTYyvsSSUZeaPhb5RbKlQa0zY/WpX/QHfvg2mczXyBQOpkWPEDy9lczyp+w7SKXu'],
+    tailwind: [['https://cdn.tailwindcss.com/3.4.17', 'https://cdn.tailwindcss.com/3.4.17?reintento']],
+  };
+  const texto = document.getElementById('arranque-texto'), total = Object.keys(LIBS).length; let listas = 0;
+  const pedir = (url, sri) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = url; if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = mal; document.head.append(s); });
+  const cargar = async k => { const [urls, sri] = LIBS[k]; let e; for (const u of urls) { try { await pedir(u, sri); texto.textContent = `Preparando tu semáforo… ${++listas} de ${total}`; return; } catch (x) { e = x; } } throw e; };
+  const colores = Object.fromEntries('fondo tarjeta campo tinta suave linea gris asfalto azul azultxt sobreazul verde verdetxt verdesuave ambar ambartxt ambarsuave rojo rojotxt rojosuave'.split(' ').map(c => [c, `var(--${c})`]));
+  const mostrar = () => { const p = document.createElement('i'); p.className = 'hidden'; document.body.append(p); const t0 = Date.now(), ver = () => { if (getComputedStyle(p).display === 'none' || Date.now() - t0 > 2500) { p.remove(); document.getElementById('arranque').remove(); } else setTimeout(ver, 30); }; ver(); };
+  Promise.all([cargar('react').then(() => cargar('dom')), cargar('htm'), cargar('lucide'), cargar('tailwind')]).then(() => {
+    tailwind.config = { theme: { extend: { colors: colores } }, corePlugins: { container: false } };
+    iniciarApp(); mostrar();
+  }).catch(e => {
+    console.error(e);
+    texto.textContent = 'No se pudieron cargar las librerías. Revisa tu conexión: tus datos siguen guardados en el teléfono.';
+    const b = document.createElement('button'); b.textContent = 'Reintentar'; b.onclick = () => location.reload(); document.getElementById('arranque').append(b);
+  });
+}
+</script>
+</body>
+</html>
