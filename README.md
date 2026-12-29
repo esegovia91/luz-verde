@@ -16,10 +16,11 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 - Compra de divisas a tu tasa real y metas de ahorro, con lo que falta y la fecha estimada.
 - Estado financiero: cuentas, bienes, deudas y préstamos, con tu patrimonio neto mes a mes.
 - Reporte del mes en PDF y movimientos para Excel, creados en el teléfono.
-- Tasas BCV y de mercado al día, y avisos de cobros, cuotas, deudas, cambios de la tasa y consejos.
+- Tasas BCV y de mercado al día, y avisos de cobros, pagos fijos, cuotas, deudas, cambios de la tasa y consejos.
 - Bloqueo con el mismo bloqueo del teléfono (rostro, huella o código), o con un PIN o una contraseña con medidor de seguridad.
 - Tema claro, oscuro o automático, según el teléfono.
 - Registro en dos toques: tus categorías más usadas y tus gastos repetidos, en la primera pantalla.
+- Gastos fijos con su día de pago (internet, alquiler, condominio): ese día te pregunta y los anotas con un toque. Si un mes no toca, lo apartado vuelve a tu gasto libre.
 - Pegas el mensaje del banco (pago móvil, transferencia o tarjeta) y la app llena el monto, la fecha y la nota. Avisa si ya estaba anotado. El mensaje no sale del teléfono ni se guarda.
 - Compra de dólares en efectivo desde el botón +: escribes lo que pagaste y lo que recibiste, y la tasa sale sola.
 - Respaldo en JSON y resumen para compartir.
