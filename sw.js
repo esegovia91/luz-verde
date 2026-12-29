@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas, de pagos y del próximo respaldo. */
-const VERSION = '22606d08', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const VERSION = '22fd83c1', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
 const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?f8602d'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-G41meZSvTbtCFr400YR/qqhi1XccTHXIAB8ppHbkFpSGQcZ28ezSkMoOwlJS8xpE' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-9Y887rl56dFCZTo8h8iRHMomyRJ9FarJKveWneN7CW91r724CTPPscbpva0qcPYN' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
@@ -76,7 +76,7 @@ const Avisos = (() => {
         else if (t < 0 && t >= -3) pon(`cobro:${f}:paso`, 'cobro', '¿Ya cobraste?', `${que}, del ${corta(f)}, sigue sin registrar.`);
       }
       /* La misma clave por tres días: si el equipo estaba apagado el primero, avisa al siguiente, una sola vez */
-      for (const c of d.cierres || []) { const t = dias(d.hoy, c.fecha); if (t <= 0 && t >= -2) pon(`cierre:${c.fecha}`, 'cobro', 'Cerró tu quincena', 'Te quedó dinero sin usar. Ábreme y decide si lo pasas a esta quincena o lo ahorras.'); }
+      for (const c of d.cierres || []) { const t = dias(d.hoy, c.fecha); if (t <= 0 && t >= -2) pon(`cierre:${c.fecha}`, 'cobro', 'Cerró tu quincena', 'Te quedó dinero sin usar y ya lo sumé a la nueva. Ábreme si prefieres ahorrarlo.'); }
       for (const [f, n] of porFecha(d.cuotas)) {
         const t = dias(d.hoy, f), que = lista(n);
         if (t === 0 || t === 1) pon(`cuota:${f}:antes`, 'cuota', t ? 'Mañana vence una cuota' : 'Hoy vence una cuota', `Cashea: ${que}.`);
