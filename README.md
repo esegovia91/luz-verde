@@ -8,7 +8,7 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 
 ## Qué hace
 
-- Semáforo quincenal con tu tope de gasto libre, tu tope de hoy y los días que quedan, en $ BCV y en Bs.
+- Semáforo quincenal que cuenta solo lo que ya cobraste: tu tope de gasto libre, tu tope de hoy y los días que quedan, en $ BCV y en Bs. Si faltan cobros por anotar, se apaga y te lo dice.
 - Ritmo de la quincena: cuánto llevas contra cuánto deberías llevar, día a día.
 - Ingresos y gastos a tasa BCV, con historial por mes.
 - Freno de Cashea: cuota máxima segura y simulador antes de comprar.
