@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas y de pagos. */
-const VERSION = 'bdb927fa', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const VERSION = '1b24285f', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
 const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?85d7f3'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-EdmoPdlyvLS+fQFGiJq9tZSCf1i+DkyNIfukdVJIKG14seIB+9DO3mEHrNNm0dfe' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-XOTUfd4VIILyRJlYjbbWbf9YGixcmzAuZz71+oarV+VVUMfL+i9ANsZSJyZeY+Dn' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
@@ -63,7 +63,7 @@ const Avisos = (() => {
     ['Efectivo a la vista', 'Si gastas divisas en efectivo, anótalas también: es la plata que más fácil se pierde de vista.'],
   ];
 
-  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cuotas:[{nombre,fecha}], pagos:[{tipo,fecha}],
+  /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cierres:[{fecha}], cuotas:[{nombre,fecha}], pagos:[{tipo,fecha}],
          tasa:{antes,ahora,vale}|null, nombre, nacimiento } */
   const generar = d => {
     const a = [], p = d.prefs || {}, pon = (clave, tipo, titulo, texto) => a.push({ clave, tipo, titulo, texto, fecha: d.hoy });
@@ -74,6 +74,8 @@ const Avisos = (() => {
         else if (t === 1 || t === 2) pon(`cobro:${f}:antes`, 'cobro', t === 1 ? 'Mañana te toca cobrar' : 'Estás a punto de cobrar', `${que}${t === 2 ? ', en 2 días' : ''}. Decide desde ya cuánto va a tu ahorro.`);
         else if (t < 0 && t >= -3) pon(`cobro:${f}:paso`, 'cobro', '¿Ya cobraste?', `${que}, del ${corta(f)}, sigue sin registrar.`);
       }
+      /* La misma clave por tres días: si el equipo estaba apagado el primero, avisa al siguiente, una sola vez */
+      for (const c of d.cierres || []) { const t = dias(d.hoy, c.fecha); if (t <= 0 && t >= -2) pon(`cierre:${c.fecha}`, 'cobro', 'Cerró tu quincena', 'Te quedó dinero sin usar. Ábreme y decide si lo pasas a esta quincena o lo ahorras.'); }
       for (const [f, n] of porFecha(d.cuotas)) {
         const t = dias(d.hoy, f), que = lista(n);
         if (t === 0 || t === 1) pon(`cuota:${f}:antes`, 'cuota', t ? 'Mañana vence una cuota' : 'Hoy vence una cuota', `Cashea: ${que}.`);
@@ -103,7 +105,7 @@ const Avisos = (() => {
   /* Qué días habrá algo que avisar: '0100…' desde hoy. Es lo único que recibe el servidor; los motivos se quedan aquí. */
   const calendario = (d, n = 62) => {
     const v = new Set(d.vistos), de = num(d.hoy); let s = '';
-    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, pagos: d.pagos, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
+    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, pagos: d.pagos, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
     return s;
   };
 
@@ -133,7 +135,7 @@ const revisar = async m => {
   const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return 0;
   const d = await g.json(), hoy = hoyLocal(), t = m || d.auto === false ? null : await Avisos.consultar();
   const tasa = m ? m.tasa : t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
-  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cuotas: d.cuotas, pagos: d.pagos, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
+  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, pagos: d.pagos, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
   for (const a of nuevos) await mostrar(a);
   if (tasa) d.tasa = { bcv: tasa.ahora, fecha: hoy };
   d.enviados = [...nuevos.map(a => a.clave), ...d.enviados].slice(0, 80);
