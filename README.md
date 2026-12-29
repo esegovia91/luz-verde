@@ -14,6 +14,8 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 - Ingresos y gastos a tasa BCV, con historial por mes.
 - Freno de Cashea: cuota máxima segura y simulador antes de comprar.
 - Compra de divisas a tu tasa real y metas de ahorro, con lo que falta y la fecha estimada.
+- Buscador de movimientos: por lugar, categoría, mes, monto o referencia. Te dice cuánto llevas gastado ahí y cómo va mes a mes.
+- Comparación entre meses, por categoría y hasta el mismo día si el mes no ha terminado. Los fijos van aparte.
 - Estado financiero: cuentas, bienes, deudas y préstamos, con tu patrimonio neto mes a mes.
 - Reporte del mes en PDF y movimientos para Excel, creados en el teléfono.
 - Tasas BCV y de mercado al día, y avisos de cobros, pagos fijos, cuotas, deudas, cambios de la tasa y consejos.
