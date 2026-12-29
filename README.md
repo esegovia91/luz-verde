@@ -16,7 +16,10 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 - Estado financiero: cuentas, bienes, deudas y préstamos, con tu patrimonio neto mes a mes.
 - Reporte del mes en PDF y movimientos para Excel, creados en el teléfono.
 - Tasas BCV y de mercado al día, y avisos de cobros, cuotas, deudas, cambios de la tasa y consejos.
-- Bloqueo con contraseña y con el rostro o la huella del teléfono.
+- Bloqueo con el mismo bloqueo del teléfono (rostro, huella o código), o con un PIN o una contraseña con medidor de seguridad.
+- Tema claro, oscuro o automático, según el teléfono.
+- Registro en dos toques: tus categorías más usadas y tus gastos repetidos, en la primera pantalla.
+- Compra de dólares en efectivo desde el botón +: escribes lo que pagaste y lo que recibiste, y la tasa sale sola.
 - Respaldo en JSON y resumen para compartir.
 
 ## Pantallas
@@ -45,7 +48,7 @@ No hay cuentas. Los datos de cada persona, incluidos nombre, teléfono, correo y
 
 Si alguien activa los avisos con la app cerrada, un servidor guarda la dirección de avisos de su teléfono, qué días avisarle y si quiere los cambios de la tasa. No recibe el nombre, los montos ni el motivo de cada aviso, y lo borra al desactivarlos o tras 75 días sin abrir la app.
 
-Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con la contraseña (PBKDF2) y, si se activa, con la biometría del teléfono (WebAuthn). La app nunca recibe el rostro ni la huella. Los respaldos JSON, el PDF y la hoja para Excel no van cifrados.
+Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con el bloqueo del teléfono (WebAuthn), con el PIN o la contraseña (PBKDF2), y con un código de rescate que solo ve la persona. La app nunca recibe el rostro, la huella ni el código del teléfono. Sin una de esas llaves, nadie puede abrir los datos. Los respaldos JSON, el PDF y la hoja para Excel no van cifrados.
 
 ## Avisos
 
@@ -53,6 +56,6 @@ Llegan aunque la app esté cerrada: cerca de las 8:00 a. m., y los cambios de la
 
 ## Licencias de terceros
 
-Incluye React (MIT), íconos de Lucide (ISC) y la letra [Barlow](https://github.com/jpt/barlow), de The Barlow Project Authors, con licencia [SIL Open Font License 1.1](letra-LICENCIA.txt).
+Incluye React (MIT), íconos de [Phosphor](https://phosphoricons.com) (MIT) y de Lucide (ISC), y la letra [Figtree](https://github.com/erikdkennedy/figtree), de The Figtree Project Authors, con licencia [SIL Open Font License 1.1](letra-LICENCIA.txt).
 
 Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea, del BCV y de DolarApi.

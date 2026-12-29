@@ -75,6 +75,19 @@
       ]
     },
     {
+      "name": "Comprar dólares",
+      "short_name": "Comprar $",
+      "url": "./?abrir=compra",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
       "name": "Estado financiero",
       "short_name": "Estado",
       "url": "./?ir=estado",
