@@ -25,7 +25,7 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 - Gastos fijos con su día de pago (internet, alquiler, condominio): ese día te pregunta y los anotas con un toque. Si un mes no toca, lo apartado vuelve a tu gasto libre.
 - Pegas el mensaje del banco (pago móvil, transferencia o tarjeta) y la app llena el monto, la fecha y la nota. Avisa si ya estaba anotado. El mensaje no sale del teléfono ni se guarda.
 - Compra de dólares en efectivo desde el botón +: escribes lo que pagaste y lo que recibiste, y la tasa sale sola.
-- Respaldo en JSON y resumen para compartir.
+- Respaldo cifrado con contraseña, con recordatorio, y resumen para compartir.
 
 ## Pantallas
 
@@ -53,7 +53,9 @@ No hay cuentas. Los datos de cada persona, incluidos nombre, teléfono, correo y
 
 Si alguien activa los avisos con la app cerrada, un servidor guarda la dirección de avisos de su teléfono, qué días avisarle y si quiere los cambios de la tasa. No recibe el nombre, los montos ni el motivo de cada aviso, y lo borra al desactivarlos o tras 75 días sin abrir la app.
 
-Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con el bloqueo del teléfono (WebAuthn), con el PIN o la contraseña (PBKDF2), y con un código de rescate que solo ve la persona. La app nunca recibe el rostro, la huella ni el código del teléfono. Sin una de esas llaves, nadie puede abrir los datos. Los respaldos JSON, el PDF y la hoja para Excel no van cifrados.
+Con el bloqueo activo, los datos se guardan cifrados (AES-GCM de 256 bits). La llave se protege con el bloqueo del teléfono (WebAuthn), con el PIN o la contraseña (PBKDF2), y con un código de rescate que solo ve la persona. La app nunca recibe el rostro, la huella ni el código del teléfono. Sin una de esas llaves, nadie puede abrir los datos. El PDF y la hoja para Excel no van cifrados.
+
+El respaldo se guarda cifrado con una contraseña que elige la persona (PBKDF2 y AES-GCM de 256 bits). El teléfono solo conserva con qué cerrar los próximos respaldos (ECDH P-256), no con qué abrirlos: sin la contraseña, nadie puede leer el archivo. También se puede guardar uno sin contraseña.
 
 ## Avisos
 

@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
-   Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas y de pagos. */
-const VERSION = '7b6c3344', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+   Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas, de pagos y del próximo respaldo. */
+const VERSION = 'e25dd3a5', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
 const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?85d7f3'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-JjHk59Cs5PbA3i0Ss1u7clNqtT2WnDBNiW9niIRHudT0KCJg4Tv8Meqm12osm8l0' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-jqoXpccMg70F//7ieJGufjTdgTM/895rf2l/UTWGDPqUXhgjH/N4zkYc7KoPDLfs' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
@@ -55,7 +55,7 @@ const Avisos = (() => {
     ['Junta tus vueltas', 'Hacer las diligencias en un solo viaje rinde más el tanque de gasolina.'],
     ['Ponle nombre a tu meta', 'Se ahorra mejor para algo concreto con fecha que para «lo que salga».'],
     ['Cobro extra', 'Si te llega dinero que no esperabas, manda la mitad a tu meta antes de decidir qué hacer con el resto.'],
-    ['Guarda un respaldo', 'Tus datos viven solo en este teléfono. Descarga un respaldo en Ajustes cada par de semanas.'],
+    ['Guarda un respaldo', 'Tus datos viven solo en este equipo. En Ajustes guardas un respaldo con contraseña, y te recuerdo cuándo repetirlo.'],
     ['Revisa los eventuales', 'Si cada quincena aparece un imprevisto, ya no es imprevisto: dale su propia categoría.'],
     ['Precio por kilo', 'El empaque más grande no siempre sale más barato. Compara el precio por kilo o por litro.'],
     ['Cierra la quincena', 'El último día, mira en qué se fue más. Ajusta una sola categoría para la próxima.'],
@@ -64,6 +64,7 @@ const Avisos = (() => {
   ];
 
   /* d: { hoy, prefs:{cobro,tasa,consejo}, cobros:[{nombre,fecha}], cierres:[{fecha}], cuotas:[{nombre,fecha}], fijos:[{nombre,fecha}], pagos:[{tipo,fecha}],
+         copias:[{fecha,cada}] desde qué día toca el respaldo y cada cuántos se repite,
          tasa:{antes,ahora,vale}|null, nombre, nacimiento } */
   const generar = d => {
     const a = [], p = d.prefs || {}, pon = (clave, tipo, titulo, texto) => a.push({ clave, tipo, titulo, texto, fecha: d.hoy });
@@ -101,6 +102,8 @@ const Avisos = (() => {
       pon(`tasa:${t.vale}`, 'tasa', luego ? `La tasa BCV ${sube ? 'sube' : 'baja'} el ${corta(t.vale)}` : `La tasa BCV ${sube ? 'subió' : 'bajó'}`,
         `De ${bs(t.antes)} a ${bs(t.ahora)} (${sube ? '+' : '−'}${v.toFixed(2).replace('.', ',')} %). $10 ${luego ? 'serán' : 'ahora son'} ${bs(t.ahora * 10)}.`);
     }
+    /* Respaldo: la misma clave por tres días, como el cierre; si se deja pasar, vuelve al siguiente plazo */
+    for (const c of d.copias || []) { const t = dias(c.fecha, d.hoy); if (t >= 0 && t % c.cada < 3) pon(`respaldo:${c.fecha}:${Math.floor(t / c.cada)}`, 'respaldo', 'Toca guardar tu respaldo', 'Así no pierdes tus cuentas si le pasa algo a este equipo. Ábreme y guárdalo.'); }
     if (d.nacimiento && d.nacimiento.slice(5) === d.hoy.slice(5)) pon(`cumple:${d.hoy.slice(0, 4)}`, 'cumple', `¡Feliz cumpleaños${d.nombre ? ', ' + d.nombre : ''}!`, 'Que este año te rinda más, y que tus metas lleguen antes de lo previsto.');
     if (p.consejo !== false) {
       const k = Math.floor(num(d.hoy) / CADA), c = CONSEJOS[k % CONSEJOS.length];
@@ -112,7 +115,7 @@ const Avisos = (() => {
   /* Qué días habrá algo que avisar: '0100…' desde hoy. Es lo único que recibe el servidor; los motivos se quedan aquí. */
   const calendario = (d, n = 62) => {
     const v = new Set(d.vistos), de = num(d.hoy); let s = '';
-    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, fijos: d.fijos, pagos: d.pagos, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
+    for (let i = 0; i < n; i++) { const l = generar({ prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, fijos: d.fijos, pagos: d.pagos, copias: d.copias, hoy: new Date((de + i) * 864e5).toISOString().slice(0, 10) }).filter(a => !v.has(a.clave)); l.forEach(a => v.add(a.clave)); s += l.length ? '1' : '0'; }
     return s;
   };
 
@@ -142,7 +145,7 @@ const revisar = async m => {
   const c = await caches.open(DATOS), g = await c.match(AGENDA); if (!g) return 0;
   const d = await g.json(), hoy = hoyLocal(), t = m || d.auto === false ? null : await Avisos.consultar();
   const tasa = m ? m.tasa : t && Avisos.creible(d.tasa.bcv, t.bcv, Avisos.dias(d.tasa.fecha || hoy, hoy)) ? { antes: d.tasa.bcv, ahora: t.bcv, vale: t.vale } : null;
-  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, fijos: d.fijos, pagos: d.pagos, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
+  const nuevos = Avisos.generar({ hoy, prefs: d.prefs, cobros: d.cobros, cierres: d.cierres, cuotas: d.cuotas, fijos: d.fijos, pagos: d.pagos, copias: d.copias, tasa }).filter(a => !d.enviados.includes(a.clave)).slice(0, 3);
   for (const a of nuevos) await mostrar(a);
   if (tasa) d.tasa = { bcv: tasa.ahora, fecha: hoy };
   d.enviados = [...nuevos.map(a => a.clave), ...d.enviados].slice(0, 80);

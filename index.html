@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Luz Verde - Tu guardián financiero</title>
-<meta name="claude:search" content="App personal de finanzas para teléfono, tableta y computadora en una economía de dos monedas. Se anotan ingresos y gastos a tasa BCV, cuotas de Cashea y compras de divisas a tasa real, y un semáforo muestra cuánto queda por gastar en la quincena. Incluye estado financiero con cuentas y deudas, gráficos, metas de ahorro con fecha estimada, simulador de compras en cuotas y respaldo en JSON. Budget tracker, control de gastos, presupuesto quincenal.">
+<meta name="claude:search" content="App personal de finanzas para teléfono, tableta y computadora en una economía de dos monedas. Se anotan ingresos y gastos a tasa BCV, cuotas de Cashea y compras de divisas a tasa real, y un semáforo muestra cuánto queda por gastar en la quincena. Incluye estado financiero con cuentas y deudas, gráficos, metas de ahorro con fecha estimada, simulador de compras en cuotas y respaldo cifrado con contraseña. Budget tracker, control de gastos, presupuesto quincenal.">
 <meta name="description" content="Sabe cuánto puedes gastar hoy, en bolívares y en dólares, sin tocar tu ahorro.">
 <!-- Vista previa al compartir el enlace -->
 <meta property="og:title" content="Luz Verde - Tu guardián financiero">
@@ -56,7 +56,7 @@ addEventListener('appinstalled', () => { window.ofertaInstalar = null; dispatchE
 window.noArranco = () => { const a = document.getElementById('arranque'); if (!a || a.querySelector('button')) return; a.className = 'falla'; a.querySelector('p').textContent = 'No se pudo abrir. Revisa tu conexión: tus datos siguen guardados en este equipo.'; const b = document.createElement('button'); b.textContent = 'Reintentar'; b.onclick = () => location.reload(); a.append(b); };
 addEventListener('error', e => { if (e.target && e.target.tagName === 'SCRIPT') document.readyState === 'loading' ? addEventListener('DOMContentLoaded', noArranco) : noArranco(); }, true);
 </script>
-<script defer src="app.js?v=7b6c3344"></script>
+<script defer src="app.js?v=e25dd3a5"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
