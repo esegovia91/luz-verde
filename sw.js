@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas, de pagos y del próximo respaldo. */
-const VERSION = 'e25dd3a5', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
-const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?85d7f3'];
+const VERSION = 'aaf5b172', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?f8602d'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-jqoXpccMg70F//7ieJGufjTdgTM/895rf2l/UTWGDPqUXhgjH/N4zkYc7KoPDLfs' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-t69VbHNNANhD6u5VoIQ7U78lG3e0csmdX68hOvlrXrgrs61FbSZR39r08Jph6P9z' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 

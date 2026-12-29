@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#15191c",
-  "theme_color": "#15191c",
+  "background_color": "#07222b",
+  "theme_color": "#07222b",
   "launch_handler": {
     "client_mode": [
       "focus-existing",
