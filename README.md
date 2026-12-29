@@ -20,6 +20,7 @@ Tu guardián financiero: sabe cuánto puedes gastar hoy, en bolívares y en dól
 - Bloqueo con el mismo bloqueo del teléfono (rostro, huella o código), o con un PIN o una contraseña con medidor de seguridad.
 - Tema claro, oscuro o automático, según el teléfono.
 - Registro en dos toques: tus categorías más usadas y tus gastos repetidos, en la primera pantalla.
+- Pegas el mensaje del banco (pago móvil, transferencia o tarjeta) y la app llena el monto, la fecha y la nota. Avisa si ya estaba anotado. El mensaje no sale del teléfono ni se guarda.
 - Compra de dólares en efectivo desde el botón +: escribes lo que pagaste y lo que recibiste, y la tasa sale sola.
 - Respaldo en JSON y resumen para compartir.
 
