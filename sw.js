@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas y de pagos. */
-const VERSION = 'eacf5adb', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const VERSION = 'd0f683ab', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
 const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?85d7f3'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-WLBOqoWaat3y/0IFySkate/wPUwsnHD9RNKKq3FpJScLoKa3gIbydt1ERVOpt5GO' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-Fk3rsOE8WkjgLA4yOb6XhblNlXSonhODPjvmWLGyx2CzXSqbK5Lm0kKQdcB3+dXP' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
@@ -84,7 +84,7 @@ const Avisos = (() => {
       /* Gastos fijos con día de pago que siguen sin anotar */
       for (const [f, n] of porFecha(d.fijos)) {
         const t = dias(d.hoy, f), que = lista(n);
-        if (t === 1) pon(`fijo:${f}:antes`, 'fijo', 'Mañana te toca pagar', `${que}. Ya está descontado de tu tope.`);
+        if (t === 1) pon(`fijo:${f}:antes`, 'fijo', 'Mañana te toca pagar', `${que}. Tu plan ya lo tiene en cuenta.`);
         else if (t === 0) pon(`fijo:${f}:hoy`, 'fijo', '¿Ya pagaste?', `${que}. Ábreme y anótalo con un toque.`);
         else if (t < 0 && t >= -3) pon(`fijo:${f}:paso`, 'fijo', 'Un pago sin anotar', `${que}, del ${corta(f)}. Si ya lo pagaste, anótalo con un toque.`);
       }

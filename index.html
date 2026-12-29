@@ -56,7 +56,7 @@ addEventListener('appinstalled', () => { window.ofertaInstalar = null; dispatchE
 window.noArranco = () => { const a = document.getElementById('arranque'); if (!a || a.querySelector('button')) return; a.className = 'falla'; a.querySelector('p').textContent = 'No se pudo abrir. Revisa tu conexión: tus datos siguen guardados en este equipo.'; const b = document.createElement('button'); b.textContent = 'Reintentar'; b.onclick = () => location.reload(); a.append(b); };
 addEventListener('error', e => { if (e.target && e.target.tagName === 'SCRIPT') document.readyState === 'loading' ? addEventListener('DOMContentLoaded', noArranco) : noArranco(); }, true);
 </script>
-<script defer src="app.js?v=eacf5adb"></script>
+<script defer src="app.js?v=d0f683ab"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
