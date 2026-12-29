@@ -1,12 +1,12 @@
 /* Luz Verde sin internet: guarda la app completa en el equipo y la abre desde ahí, sin esperar a la red.
    Los gastos, ingresos y datos personales no pasan por aquí. Para los avisos solo se guardan las fechas de cobro, de cuotas, de pagos y del próximo respaldo. */
-const VERSION = 'aaf5b172', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
+const VERSION = '22606d08', CACHE = 'luz-verde-' + VERSION, DATOS = 'luzverde-datos', APP = 'app.js?v=' + VERSION;
 const PROPIOS = ['./', APP, 'manifest.webmanifest', 'favicon.svg', 'icono-48.png', 'icono-192.png', 'icono-insignia.png', 'letra-variable.woff2?f8602d'];
 const url = p => new URL(p, self.registration.scope).href;
 
 /* Se baja todo de nuevo, sin copias viejas del navegador, y app.js tiene que ser exactamente el de esta versión. Si algo falla, sigue la versión anterior. */
 self.addEventListener('install', e => e.waitUntil((async () => {
-  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-t69VbHNNANhD6u5VoIQ7U78lG3e0csmdX68hOvlrXrgrs61FbSZR39r08Jph6P9z' } : { cache: 'reload' })));
+  await (await caches.open(CACHE)).addAll(PROPIOS.map(p => new Request(p, p === APP ? { cache: 'reload', integrity: 'sha384-G41meZSvTbtCFr400YR/qqhi1XccTHXIAB8ppHbkFpSGQcZ28ezSkMoOwlJS8xpE' } : { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 
@@ -131,10 +131,18 @@ const Avisos = (() => {
     try { const x = await fetch(URL_TASAS, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); return x.ok ? leerTasas(await x.json()) : null; }
     catch (e) { return null; } finally { clearTimeout(r); }
   };
-  /* Un salto enorme de un día a otro suele ser un error de la fuente. */
-  const creible = (antes, ahora, diasPasados) => !(antes > 0) || diasPasados > 30 || (ahora / antes > 0.7 && ahora / antes < 1.5);
+  /* Un salto enorme de un día a otro suele ser un error de la fuente. Tras un mes sin abrir la app se acepta uno mayor, pero no cualquiera. */
+  const creible = (antes, ahora, diasPasados) => { const x = ahora / antes, [a, b] = diasPasados > 30 ? [0.2, 10] : [0.7, 1.5]; return ahora >= 1 && ahora <= 1e6 && (!(antes > 0) || (x > a && x < b)); };
+  const cabe = (compra, bcv) => !(bcv > 0) || (compra > bcv * 0.5 && compra < bcv * 5);
+  /* ¿Hay que preguntar por esta tasa antes de usarla? La de compra se mide también contra el BCV; si la guardada no tenía sentido, no cuenta. */
+  const dudosa = (T, k, x, lejos) => !creible(T.fecha && (k === 'bcv' || cabe(T.compra, T.bcv)) ? T[k] : 0, x, lejos) || (k === 'compra' && !cabe(x, T.bcv));
+  /* De las tasas que llegaron, cuáles se aplican solas (0 si no) y por cuáles hay que preguntar. «no» son las que la persona ya rechazó. */
+  const juzgar = (T, t, lejos, no = {}) => {
+    const malB = dudosa(T, 'bcv', t.bcv, lejos), malC = !!t.compra && dudosa({ ...T, bcv: malB ? T.bcv : t.bcv }, 'compra', t.compra, lejos), ya = k => no[k] > 0 && Math.abs(t[k] / no[k] - 1) < 0.1;
+    return { bcv: malB ? 0 : t.bcv, compra: malC ? 0 : t.compra || 0, duda: { ...(malB && !ya('bcv') ? { bcv: t.bcv } : {}), ...(malC && !ya('compra') ? { compra: t.compra } : {}) } };
+  };
 
-  return { generar, calendario, consultar, leerTasas, creible, dias, CONSEJOS, CADA };
+  return { generar, calendario, consultar, leerTasas, creible, dudosa, juzgar, dias, CONSEJOS, CADA };
 })();
 
 const AGENDA = new URL('agenda.json', self.registration.scope).href;
