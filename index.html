@@ -55,11 +55,11 @@ addEventListener('appinstalled', () => { window.ofertaInstalar = null; dispatchE
 /* Si la app no llega a cargar, se explica y se ofrece reintentar. */
 window.noArranco = () => { const a = document.getElementById('arranque'); if (!a || a.querySelector('button')) return; a.className = 'falla'; a.querySelector('p').textContent = 'No se pudo abrir. Revisa tu conexión: tus datos siguen guardados en este equipo.'; const b = document.createElement('button'); b.textContent = 'Reintentar'; b.onclick = () => location.reload(); a.append(b); };
 /* Primero se pinta la entrada y después se carga la app: así el toque en el ícono responde de inmediato. */
-const deLaApp = 'app.js?v=2cfdbed8';
+const deLaApp = 'app.js?v=e592fce9';
 if (deLaApp) addEventListener('DOMContentLoaded', () => { let ya = false; const va = () => { if (ya) return; ya = true; const s = document.createElement('script'); s.src = deLaApp; document.body.append(s); }; requestAnimationFrame(() => setTimeout(va, 0)); setTimeout(va, 200); });
 addEventListener('error', e => { if (e.target && e.target.tagName === 'SCRIPT') document.readyState === 'loading' ? addEventListener('DOMContentLoaded', noArranco) : noArranco(); }, true);
 </script>
-<link rel="preload" href="app.js?v=2cfdbed8" as="script">
+<link rel="preload" href="app.js?v=e592fce9" as="script">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
