@@ -66,3 +66,4 @@ Llegan aunque la app esté cerrada: cerca de las 8:00 a. m., y los cambios de la
 Incluye React (MIT), íconos de [Phosphor](https://phosphoricons.com) (MIT) y de Lucide (ISC), y la letra [Geist](https://github.com/vercel/geist-font), de The Geist Project Authors, con licencia [SIL Open Font License 1.1](letra-LICENCIA.txt).
 
 Los cálculos son una guía, no asesoría financiera. Luz Verde es independiente de Cashea, del BCV y de DolarApi.
+
